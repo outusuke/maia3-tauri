@@ -815,7 +815,8 @@ pub(crate) fn is_brilliant(input: &BrilliantInput) -> bool {
             }
         }
     }
-    if input.current.value < 0 || promo == Some(Kind::Q) || before.is_check() {
+    // In-check moves are allowed so queen-takes-checker sacrifices (...Rxg2+ Qxg2!!) can qualify.
+    if input.current.value < 0 || promo == Some(Kind::Q) {
         return false;
     }
 
