@@ -508,6 +508,32 @@ function hasClickableLine(m) {
   return !!(m && m.bestLineFens && m.bestLineFens.length && m.bestLineUci && m.bestLineUci.length);
 }
 
+function hasPlayedLine(m) {
+  return !!(m && m.playedLineFens && m.playedLineFens.length && m.playedLineUci && m.playedLineUci.length);
+}
+
+function startPlayedVariation(i, idx) {
+  if (puzzleMode || !analysis) return;
+  const m = analysis[i];
+  if (!hasPlayedLine(m)) return;
+  const line = { fenBefore: m.fenBefore, bestLineSan: [m.san].concat(m.playedLineSan) };
+  variation = {
+    ply: i,
+    played: true,
+    m: line,
+    fens: [m.fenBefore, m.fenAfter].concat(m.playedLineFens),
+    ucis: [m.uci].concat(m.playedLineUci),
+    idx: Math.max(0, Math.min(idx, m.playedLineFens.length + 1)),
+  };
+  azViewPly = i;
+
+  const num = Math.floor(i / 2) + 1;
+  const label = sideToMove(m.fenBefore) === "white" ? `${num}.` : `${num}...`;
+  az.variationTitle.textContent = `What follows ${label} ${m.san}`;
+  renderLineChips(az.variationLine, line, (n) => { variation.idx = n; renderAnalyzeBoard(); });
+  renderAnalyzeBoard();
+}
+
 function startVariation(i, idx) {
   if (puzzleMode || !analysis) return;
   const m = analysis[i];
@@ -530,7 +556,9 @@ function startVariation(i, idx) {
 
 function syncLineHighlights() {
   az.flaggedList.querySelectorAll(".lineMoves").forEach((box) => {
-    setActiveChip(box, variation && String(variation.ply) === box.dataset.ply ? variation.idx : -1);
+    const here = variation && String(variation.ply) === box.dataset.ply
+      && Boolean(variation.played) === (box.dataset.played === "1");
+    setActiveChip(box, here ? variation.idx : -1);
   });
   if (variation) setActiveChip(az.variationLine, variation.idx);
 }
@@ -768,6 +796,19 @@ function renderFlaggedList() {
     pill.textContent = m.grade[0].toUpperCase() + m.grade.slice(1);
     head.append(tag, " ", moveText, pill);
     div.appendChild(head);
+
+    if (hasPlayedLine(m)) {
+      const after = document.createElement("div");
+      after.textContent = "— after your move:";
+      div.appendChild(after);
+      const played = document.createElement("div");
+      played.className = "line lineMoves";
+      played.dataset.ply = String(i);
+      played.dataset.played = "1";
+      renderLineChips(played, { fenBefore: m.fenBefore, bestLineSan: [m.san].concat(m.playedLineSan) },
+        (n) => startPlayedVariation(i, n));
+      div.appendChild(played);
+    }
 
     const better = document.createElement("div");
     if (m.bestMoveSan) {

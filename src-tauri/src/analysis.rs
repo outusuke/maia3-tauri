@@ -41,6 +41,10 @@ pub struct MoveAnalysis {
     pub best_line_uci: Vec<String>,
     /// Position after each line move, so the UI can step through it.
     pub best_line_fens: Vec<String>,
+    /// Opponent's reply to the played move and what follows; empty unless it was a mistake or blunder.
+    pub played_line_san: Vec<String>,
+    pub played_line_uci: Vec<String>,
+    pub played_line_fens: Vec<String>,
     /// UCI moves within the "good" eval window of the best move; any of them solves the puzzle.
     pub acceptable_moves: Vec<String>,
 }
@@ -82,6 +86,9 @@ impl Default for AnalysisConfig {
         }
     }
 }
+
+// kept short because the cached analysis lives in localStorage
+const PLAYED_LINE_PLIES: usize = 6;
 
 /// Stand-in magnitude so mate scores compare sensibly against centipawns.
 const MATE_CP_MAGNITUDE: i32 = 100_000;
@@ -188,8 +195,8 @@ pub fn analyze_game(
         let played_is_best = best.pv.first().map(|m| m.as_str()) == Some(uci.as_str());
 
         // Scores from the mover's perspective; the after-move search reports the opponent's.
-        let (played_effective, played_eval) = if played_is_best {
-            (best_effective, to_eval(best.score_cp, best.mate, 1))
+        let (played_effective, played_eval, played_pv) = if played_is_best {
+            (best_effective, to_eval(best.score_cp, best.mate, 1), Vec::new())
         } else {
             let after_fen = format!("{board_after}");
             let after_lines = engine.analyze(&after_fen, config.depth, 1, config.move_timeout)?;
@@ -199,6 +206,7 @@ pub fn analyze_game(
             (
                 -effective_cp(after_best.score_cp, after_best.mate),
                 to_eval(after_best.score_cp, after_best.mate, -1),
+                after_best.pv.clone(),
             )
         };
 
@@ -271,6 +279,13 @@ pub fn analyze_game(
         });
         let (best_line_san, best_line_uci, best_line_fens) = sanify_line(&board, &best.pv);
 
+        let (played_line_san, played_line_uci, played_line_fens) =
+            if matches!(grade, MoveGrade::Mistake | MoveGrade::Blunder) {
+                sanify_line(&board_after, &played_pv[..played_pv.len().min(PLAYED_LINE_PLIES)])
+            } else {
+                Default::default()
+            };
+
         let acceptable_moves: Vec<String> = lines
             .iter()
             .filter(|l| {
@@ -296,6 +311,9 @@ pub fn analyze_game(
             best_line_san,
             best_line_uci,
             best_line_fens,
+            played_line_san,
+            played_line_uci,
+            played_line_fens,
             acceptable_moves,
         });
 
