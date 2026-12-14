@@ -29,6 +29,8 @@ pub struct MoveAnalysis {
     pub fen_before: String,
     pub fen_after: String,
     pub grade: MoveGrade,
+    /// Winning chances the played move gave up against the best move, 0..2.
+    pub loss_wc: f64,
     /// White's perspective so signs compare across plies; None for mate scores (see the mate fields).
     pub eval_before_cp: Option<i32>,
     pub eval_after_cp: Option<i32>,
@@ -302,6 +304,7 @@ pub fn analyze_game(
             fen_before: fen_before.clone(),
             fen_after: format!("{board_after}"),
             grade,
+            loss_wc: loss,
             eval_before_cp,
             eval_after_cp,
             mate_before,

@@ -764,7 +764,8 @@ function renderFlaggedList() {
   az.flaggedList.innerHTML = "";
   const flagged = analysis
     .map((m, i) => ({ m, i }))
-    .filter(({ m }) => m.grade === "mistake" || m.grade === "blunder");
+    .filter(({ m }) => m.grade === "mistake" || m.grade === "blunder")
+    .sort((a, b) => (b.m.lossWc || 0) - (a.m.lossWc || 0));
   // folded by default; the practice button below it stays visible
   az.flaggedPanel.classList.add("listCollapsed");
   az.flaggedCount.textContent = flagged.length ? `(${flagged.length})` : "";
