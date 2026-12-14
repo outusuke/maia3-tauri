@@ -230,6 +230,8 @@ els.timeSelect.addEventListener("click", (e) => {
 // null while untimed. Times are in ms; `last` is when the side to move started its turn.
 let clock = null;
 let clockTimer = null;
+// seconds left after each move, the same numbers a PGN carries as [%clk]
+let clockLog = [];
 
 function clockText(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -257,6 +259,7 @@ function renderClocks() {
 
 function startClock() {
   clearInterval(clockTimer);
+  clockLog = [];
   const b = els.timeSelect.querySelector("button.active");
   const base = Number(b.dataset.base) * 60000;
   clock = base ? { white: base, black: base, base, inc: Number(b.dataset.inc) * 1000, turn: state.turn, last: Date.now() } : null;
@@ -269,6 +272,7 @@ function syncClockTurn(withIncrement = true) {
   if (!clock || clock.turn === state.turn) return;
   const now = clockNow();
   clock[clock.turn] += (withIncrement ? clock.inc : 0) - (now - clock.last);
+  if (withIncrement) clockLog.push(clock[clock.turn] / 1000); // withIncrement is false only when taking back
   clock.turn = state.turn;
   clock.last = now;
 }
@@ -785,6 +789,7 @@ async function doUndo() {
     if (state.turn === playerColor) break;
   }
   if (removed === 0) return;
+  clockLog.length = Math.max(0, clockLog.length - removed);
   syncClockTurn(false);
   viewPly = posHistory.length - 1;
   clearSelection();
@@ -794,15 +799,29 @@ async function doUndo() {
   if (!isGameOver() && state.turn !== playerColor) triggerEngineMove();
 }
 
-function sanHistoryToPgn(sanHistory, fenForHeader, result) {
+function clkText(sec) {
+  const s = Math.max(0, sec);
+  const secs = (Math.floor((s % 60) * 10) / 10).toFixed(1).padStart(4, "0");
+  return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${secs}`;
+}
+
+function pgnTiming() {
+  return clock && clockLog.length ? { clocks: clockLog.slice(), base: clock.base / 1000, inc: clock.inc / 1000 } : null;
+}
+
+function sanHistoryToPgn(sanHistory, fenForHeader, result, timing = null) {
   const lines = [];
+  const timed = timing && timing.clocks.length === sanHistory.length;
+  if (timed) lines.push(`[TimeControl "${timing.base}+${timing.inc}"]`);
+  let ply = 0;
+  const withClock = (san) => (timed ? `${san} { [%clk ${clkText(timing.clocks[ply++])}] }` : san);
   if (fenForHeader && fenForHeader !== STANDARD_FEN) {
     lines.push('[SetUp "1"]');
     lines.push(`[FEN "${fenForHeader}"]`);
   }
   const parts = movePairs(sanHistory, fenForHeader).map((row) => {
-    if (row.white) return `${row.num}. ${row.white.san}${row.black ? " " + row.black.san : ""}`;
-    return `${row.num}... ${row.black.san}`;
+    if (row.white) return `${row.num}. ${withClock(row.white.san)}${row.black ? " " + withClock(row.black.san) : ""}`;
+    return `${row.num}... ${withClock(row.black.san)}`;
   });
   if (result) parts.push(result);
   lines.push(parts.join(" "));
@@ -810,7 +829,7 @@ function sanHistoryToPgn(sanHistory, fenForHeader, result) {
 }
 
 async function copyPgn() {
-  const pgn = sanHistoryToPgn(state.sanHistory, startFen, gameResult(state));
+  const pgn = sanHistoryToPgn(state.sanHistory, startFen, gameResult(state), pgnTiming());
   try {
     await clip.write(pgn);
     const original = els.copyPgnBtn.textContent;
@@ -829,6 +848,8 @@ function sendGameToAnalyze() {
     sans: state.sanHistory.slice(),
     fens,
     myColor: selfPlay ? "both" : playerColor,
+    clocks: clock && clockLog.length === state.sanHistory.length ? clockLog.slice() : null,
+    timeControl: clock ? { base: clock.base / 1000, inc: clock.inc / 1000 } : null,
   });
   switchTab("analyze");
 }

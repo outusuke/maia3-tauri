@@ -51,7 +51,7 @@ function applyCachedAnalysis(game) {
 function saveRecentGame() {
   if (posHistory.length <= 1) return;
   const result = gameResult(state);
-  const pgn = sanHistoryToPgn(state.sanHistory, startFen, result);
+  const pgn = sanHistoryToPgn(state.sanHistory, startFen, result, pgnTiming());
   const games = readRecentGames();
   if (games[0] && games[0].pgn === pgn) return;
   games.unshift({
@@ -97,7 +97,9 @@ function renderRecentGames() {
 async function loadRecentGame(g) {
   try {
     const parsed = await invoke("parse_pgn", { pgnText: g.pgn });
-    loadAnalysisGame({ startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis, myColor: g.color });
+    loadAnalysisGame({ startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis, myColor: g.color,
+      clocks: parseClocks(g.pgn, parsed.sans.length), timeControl: parseTimeControl(parsed.headers),
+    });
     az.pgnInput.value = g.pgn;
     az.side.scrollTo({ top: 0, behavior: "smooth" });
   } catch (err) {
