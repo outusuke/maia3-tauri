@@ -508,6 +508,12 @@ function hasClickableLine(m) {
   return !!(m && m.bestLineFens && m.bestLineFens.length && m.bestLineUci && m.bestLineUci.length);
 }
 
+function startRetry(m) {
+  if (!analysis) return;
+  puzzles = [m];
+  enterPuzzleMode();
+}
+
 function hasPlayedLine(m) {
   return !!(m && m.playedLineFens && m.playedLineFens.length && m.playedLineUci && m.playedLineUci.length);
 }
@@ -808,6 +814,17 @@ function renderFlaggedList() {
       miss.textContent = "Missed chance";
       miss.title = "The opponent's last move was a mistake and this move didn't take advantage of it";
       head.append(miss);
+    }
+    if (m.bestMoveUci) {
+      const retry = document.createElement("button");
+      retry.className = "small";
+      retry.style.marginLeft = "8px";
+      retry.textContent = "Retry";
+      retry.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startRetry(m);
+      });
+      head.append(retry);
     }
     div.appendChild(head);
 

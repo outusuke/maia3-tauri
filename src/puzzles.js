@@ -444,6 +444,8 @@ function clearPracticePause() {
 function exitPuzzleMode() {
   clearPracticePause();
   puzzleMode = false;
+  // a single-move retry replaced the list
+  if (analysis) updatePracticeControls();
   az.puzzlePanel.classList.remove("show");
   document.getElementById("analyzeTab").classList.remove("practicing");
   renderAnalyzeBoard();
