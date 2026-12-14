@@ -842,6 +842,26 @@ function timeSummary() {
   return lines;
 }
 
+function openingNote() {
+  if (loadedGame.startFen !== STANDARD_FEN) return null;
+  const found = findOpening(loadedGame.fens);
+  if (!found) return null;
+  const head = `Opening: ${found.name} (${found.eco}).`;
+  const exit = analysis[found.plies];
+  if (!exit) return `${head} The whole game stayed in named lines.`;
+  const num = Math.floor(found.plies / 2) + 1;
+  const label = found.plies % 2 === 0 ? `${num}.` : `${num}...`;
+  const graded = ["inaccuracy", "mistake", "blunder"].includes(exit.grade) ? `, graded ${exit.grade}` : "";
+  return `${head} Left the named lines at ${label} ${exit.san}${graded}.`;
+}
+
+function addHint(text) {
+  const note = document.createElement("div");
+  note.className = "hint";
+  note.textContent = text;
+  az.flaggedList.appendChild(note);
+}
+
 function renderFlaggedList() {
   az.flaggedList.innerHTML = "";
   const flagged = analysis
@@ -856,17 +876,14 @@ function renderFlaggedList() {
 
   if (flagged.length === 0) {
     az.flaggedList.innerHTML = '<div class="emptyHint">No mistakes or blunders flagged — nice game!</div>';
+    const opening = openingNote();
+    if (opening) addHint(opening);
     az.practiceBtn.style.display = "none";
     az.practiceSideRow.style.display = "none";
     return;
   }
 
-  for (const text of timeSummary()) {
-    const note = document.createElement("div");
-    note.className = "hint";
-    note.textContent = text;
-    az.flaggedList.appendChild(note);
-  }
+  for (const text of [openingNote(), ...timeSummary()].filter(Boolean)) addHint(text);
 
   const extra = [];
   for (const [rank, { m, i }] of flagged.entries()) {
