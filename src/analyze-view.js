@@ -760,6 +760,9 @@ az.movesToggle.addEventListener("click", () => {
 
 az.flaggedHeading.addEventListener("click", () => az.flaggedPanel.classList.toggle("listCollapsed"));
 
+// the rest sit behind a button so a game with many mistakes doesn't bury the big ones
+const KEY_MOMENT_LIMIT = 3;
+
 function renderFlaggedList() {
   az.flaggedList.innerHTML = "";
   const flagged = analysis
@@ -768,7 +771,9 @@ function renderFlaggedList() {
     .sort((a, b) => (b.m.lossWc || 0) - (a.m.lossWc || 0));
   // folded by default; the practice button below it stays visible
   az.flaggedPanel.classList.add("listCollapsed");
-  az.flaggedCount.textContent = flagged.length ? `(${flagged.length})` : "";
+  az.flaggedCount.textContent = flagged.length > KEY_MOMENT_LIMIT
+    ? `(top ${KEY_MOMENT_LIMIT} of ${flagged.length})`
+    : flagged.length ? `(${flagged.length})` : "";
 
   if (flagged.length === 0) {
     az.flaggedList.innerHTML = '<div class="emptyHint">No mistakes or blunders flagged — nice game!</div>';
@@ -777,7 +782,8 @@ function renderFlaggedList() {
     return;
   }
 
-  for (const { m, i } of flagged) {
+  const extra = [];
+  for (const [rank, { m, i }] of flagged.entries()) {
     const num = Math.floor(i / 2) + 1;
     const mover = sideToMove(m.fenBefore);
     const label = mover === "white" ? `${num}.` : `${num}...`;
@@ -835,7 +841,22 @@ function renderFlaggedList() {
     }
 
     div.addEventListener("click", () => azGoToPly(i + 1));
+    if (rank >= KEY_MOMENT_LIMIT) {
+      div.hidden = true;
+      extra.push(div);
+    }
     az.flaggedList.appendChild(div);
+  }
+
+  if (extra.length) {
+    const more = document.createElement("button");
+    more.className = "small wide";
+    more.textContent = `Show ${extra.length} smaller mistakes`;
+    more.addEventListener("click", () => {
+      extra.forEach((d) => { d.hidden = false; });
+      more.remove();
+    });
+    az.flaggedList.appendChild(more);
   }
 
   updatePracticeControls();
