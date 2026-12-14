@@ -168,7 +168,7 @@ pub fn analyze_game(
     config: &AnalysisConfig,
 ) -> Result<Vec<MoveAnalysis>, String> {
     let mut board = start_board;
-    let mut out = Vec::with_capacity(parsed.ucis.len());
+    let mut out: Vec<MoveAnalysis> = Vec::with_capacity(parsed.ucis.len());
     let mut capture_squares: Vec<Option<Square>> = Vec::new();
 
     for (ply, (uci, san)) in parsed.ucis.iter().zip(parsed.sans.iter()).enumerate() {
