@@ -31,6 +31,8 @@ pub struct MoveAnalysis {
     pub grade: MoveGrade,
     /// Winning chances the played move gave up against the best move, 0..2.
     pub loss_wc: f64,
+    /// The opponent's last move was a mistake or blunder and this move didn't make them pay for it.
+    pub missed_chance: bool,
     /// White's perspective so signs compare across plies; None for mate scores (see the mate fields).
     pub eval_before_cp: Option<i32>,
     pub eval_after_cp: Option<i32>,
@@ -297,6 +299,9 @@ pub fn analyze_game(
             .filter_map(|l| l.pv.first().cloned())
             .collect();
 
+        let missed_chance = loss >= config.inaccuracy_wc
+            && out.last().is_some_and(|prev| matches!(prev.grade, MoveGrade::Mistake | MoveGrade::Blunder));
+
         out.push(MoveAnalysis {
             ply,
             san: san.clone(),
@@ -305,6 +310,7 @@ pub fn analyze_game(
             fen_after: format!("{board_after}"),
             grade,
             loss_wc: loss,
+            missed_chance,
             eval_before_cp,
             eval_after_cp,
             mate_before,

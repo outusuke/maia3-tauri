@@ -767,7 +767,7 @@ function renderFlaggedList() {
   az.flaggedList.innerHTML = "";
   const flagged = analysis
     .map((m, i) => ({ m, i }))
-    .filter(({ m }) => m.grade === "mistake" || m.grade === "blunder")
+    .filter(({ m }) => m.grade === "mistake" || m.grade === "blunder" || m.missedChance)
     .sort((a, b) => (b.m.lossWc || 0) - (a.m.lossWc || 0));
   // folded by default; the practice button below it stays visible
   az.flaggedPanel.classList.add("listCollapsed");
@@ -802,6 +802,13 @@ function renderFlaggedList() {
     pill.className = `pill ${gradeClass(m.grade)}`;
     pill.textContent = m.grade[0].toUpperCase() + m.grade.slice(1);
     head.append(tag, " ", moveText, pill);
+    if (m.missedChance) {
+      const miss = document.createElement("span");
+      miss.className = `pill ${gradeClass(m.grade)}`;
+      miss.textContent = "Missed chance";
+      miss.title = "The opponent's last move was a mistake and this move didn't take advantage of it";
+      head.append(miss);
+    }
     div.appendChild(head);
 
     if (hasPlayedLine(m)) {
