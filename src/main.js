@@ -39,6 +39,7 @@ function snapshotSession() {
       depth: analysisDepth,
       viewPly: azViewPly,
       flipped: azFlipped,
+      flippedByUser: azFlippedByUser,
       puzzle: puzzleMode ? { index: puzzleIndex, solved: puzzleSolved } : null,
     } : null,
   };
@@ -118,6 +119,8 @@ function restoreAnalyze(a) {
   az.pgnInput.value = a.pgn || "";
   loadAnalysisGame(a.game);
   az.sideSelect.value = a.side;
+  azFlipped = a.flipped;
+  azFlippedByUser = !!a.flippedByUser;
   az.depthSelect.value = a.depthSelect;
   az.depthSelect.dispatchEvent(new Event("input"));
   az.practiceSideSelect.value = a.practiceSide;
@@ -127,12 +130,12 @@ function restoreAnalyze(a) {
     az.analyzeStatus.textContent = `Analyzed ${analysis.length} moves.`;
     renderAnalyzeMoveList();
     renderFlaggedList();
+    renderAccuracy();
     az.moveListPanel.style.display = "block";
     az.flaggedPanel.style.display = "block";
     az.controlsPanel.classList.add("collapsed");
   }
   azViewPly = Math.max(0, Math.min(a.viewPly, a.game.sans.length));
-  azFlipped = a.flipped;
   drawEvalGraph();
   renderAnalyzeBoard();
   if (a.puzzle && analysis && puzzles.length > 0) {

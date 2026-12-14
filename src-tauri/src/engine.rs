@@ -244,6 +244,15 @@ impl Engine {
         self.read_search(timeout)
     }
 
+    // Wipes Stockfish's hash so a re-analysis doesn't lean on the previous run's entries
+    pub fn new_game(&mut self) -> Result<(), String> {
+        self.send("ucinewgame")?;
+        self.send("isready")?;
+        self.wait_for("readyok", Duration::from_secs(10))
+            .map(|_| ())
+            .ok_or_else(|| "engine did not answer isready".to_string())
+    }
+
     // a search that outlived its timeout would otherwise leave a stray `bestmove` for the next request to pick up
     fn resync(&mut self) {
         if self.send("stop").is_ok()

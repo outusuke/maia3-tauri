@@ -139,13 +139,13 @@ function computeAccuracy(moves) {
   return out;
 }
 
-// Pasted PGNs only have these hints: the graded side, or a board you flipped yourself
+// Whatever you set by hand (flip or Grade) beats the side guessed from the game
 function mySide() {
+  if (azFlippedByUser) return azFlipped ? "black" : "white";
   const color = loadedGame && loadedGame.myColor;
   if (color === "white" || color === "black") return color;
   const graded = az.sideSelect.value;
-  if (graded !== "both") return graded;
-  return azFlippedByUser ? (azFlipped ? "black" : "white") : null;
+  return graded === "both" ? null : graded;
 }
 
 function renderAccuracyTiles(stats, sides) {

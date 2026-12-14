@@ -620,6 +620,7 @@ fn analyze_moves(
     let started = Instant::now();
     state.analysis_cancel.store(false, Ordering::SeqCst);
     let result = with_stockfish(&app, state.inner(), |eng| {
+        eng.new_game()?;
         eng.set_cancel(Some(state.analysis_cancel.clone()));
         let result = analysis::analyze_game(eng, &parsed, start_board, &config);
         eng.set_cancel(None);
