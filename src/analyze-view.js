@@ -625,6 +625,16 @@ function parseClocks(pgn, plies) {
   return clocks.length === plies ? clocks : null;
 }
 
+function sideFromHeaders(headers) {
+  const names = namesPref.value.split(",").map((n) => n.trim().toLowerCase()).filter(Boolean);
+  const sides = ["white", "black"].filter((side) => {
+    const header = headers.find(([k]) => k.toLowerCase() === side);
+    return header && names.includes(header[1].trim().toLowerCase());
+  });
+  // both names matching means you played yourself, so there's no side to pick
+  return sides.length === 1 ? sides[0] : null;
+}
+
 function parseTimeControl(headers) {
   const h = headers.find(([k]) => k === "TimeControl");
   const m = h && /^(\d+)(?:\+(\d+))?$/.exec(h[1]);
@@ -655,6 +665,7 @@ az.loadBtn.addEventListener("click", async () => {
     const parsed = await invoke("parse_pgn", { pgnText: text });
     loadAnalysisGame({
       startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis,
+      myColor: sideFromHeaders(parsed.headers),
       clocks: parseClocks(text, parsed.sans.length), timeControl: parseTimeControl(parsed.headers),
     });
   } catch (err) {

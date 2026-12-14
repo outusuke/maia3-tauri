@@ -4,6 +4,8 @@ const aboutVersion = document.getElementById("about-version");
 const aboutCopy = document.getElementById("about-copy");
 const destinationsPref = document.getElementById("pref-destinations");
 const DESTINATIONS_KEY = "maia3.showDestinations";
+const namesPref = document.getElementById("pref-names");
+const NAMES_KEY = "maia3.myNames";
 const ABOUT_REPO = "https://github.com/outusuke/maia3-tauri";
 let aboutOpener = null;
 
@@ -12,6 +14,11 @@ document.documentElement.classList.toggle("noDestinations", !destinationsPref.ch
 destinationsPref.addEventListener("change", () => {
   document.documentElement.classList.toggle("noDestinations", !destinationsPref.checked);
   try { localStorage.setItem(DESTINATIONS_KEY, destinationsPref.checked ? "1" : "0"); } catch {}
+});
+
+try { namesPref.value = localStorage.getItem(NAMES_KEY) || ""; } catch {}
+namesPref.addEventListener("change", () => {
+  try { localStorage.setItem(NAMES_KEY, namesPref.value.trim()); } catch {}
 });
 
 const themeSelect = document.getElementById("theme-select");

@@ -159,7 +159,7 @@ function renderAccuracyTiles(stats, sides) {
     const num = document.createElement("b");
     num.textContent = v === null ? "–" : `${Math.round(v)}%`;
     const label = document.createElement("span");
-    label.textContent = !mine ? (side === "white" ? "White" : "Black") : side === mine ? "Your accuracy" : `Maia ${loadedGame.elo || els.eloSlider.value}`;
+    label.textContent = !mine ? (side === "white" ? "White" : "Black") : side === mine ? "Your accuracy" : loadedGame.elo ? `Maia ${loadedGame.elo}` : "Opponent";
     tile.append(num, label);
     tiles.appendChild(tile);
   });
