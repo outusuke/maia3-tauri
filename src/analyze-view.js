@@ -803,6 +803,45 @@ az.flaggedHeading.addEventListener("click", () => az.flaggedPanel.classList.togg
 // the rest sit behind a button so a game with many mistakes doesn't bury the big ones
 const KEY_MOMENT_LIMIT = 3;
 
+// Rule of thumb, not measured: a long think is 3x the median move time and at least 20s.
+// Quiet means several moves were within the engine's acceptable margin and nothing went wrong.
+function timeSummary() {
+  const clocks = loadedGame && loadedGame.clocks;
+  if (!clocks) return [];
+  const tc = loadedGame.timeControl;
+  const want = az.sideSelect.value;
+  const lines = [];
+  for (const [side, parity] of [["White", 0], ["Black", 1]]) {
+    if (want !== "both" && want !== side.toLowerCase()) continue;
+    const moves = [];
+    for (let i = parity; i < clocks.length; i += 2) {
+      const prev = i >= 2 ? clocks[i - 2] : tc ? tc.base : null;
+      if (prev !== null) moves.push({ i, t: Math.max(0, prev + (tc ? tc.inc : 0) - clocks[i]) });
+    }
+    if (moves.length < 8) continue;
+    const sorted = moves.map((x) => x.t).sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)];
+    const total = sorted.reduce((a, b) => a + b, 0);
+    const burned = moves.filter(({ i, t }) => {
+      const m = analysis[i];
+      return t >= Math.max(20, 3 * median) && !["onlymove", "mistake", "blunder"].includes(m.grade)
+        && (m.acceptableMoves || []).length >= 2;
+    });
+    if (burned.length === 0) continue;
+    const used = burned.reduce((a, b) => a + b.t, 0);
+    const nums = burned.slice(0, 5).map(({ i }) => Math.floor(i / 2) + 1).join(", ");
+    let line = `${side}: ${burned.length} long think${burned.length === 1 ? "" : "s"} in quiet positions `
+      + `(moves ${nums}) took ${fmtSecs(used)}, ${Math.round((100 * used) / total)}% of your time.`;
+    const bad = analysis.filter((m, i) => i % 2 === parity && (m.grade === "mistake" || m.grade === "blunder"));
+    if (bad.length) {
+      const left = bad.reduce((a, m) => a + clocks[m.ply], 0) / bad.length;
+      line += ` Your ${bad.length} mistake${bad.length === 1 ? "" : "s"} came with ${fmtSecs(left)} left on average.`;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
 function renderFlaggedList() {
   az.flaggedList.innerHTML = "";
   const flagged = analysis
@@ -820,6 +859,13 @@ function renderFlaggedList() {
     az.practiceBtn.style.display = "none";
     az.practiceSideRow.style.display = "none";
     return;
+  }
+
+  for (const text of timeSummary()) {
+    const note = document.createElement("div");
+    note.className = "hint";
+    note.textContent = text;
+    az.flaggedList.appendChild(note);
   }
 
   const extra = [];
