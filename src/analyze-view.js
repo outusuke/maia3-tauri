@@ -769,7 +769,7 @@ function renderAnalyzeMoveList() {
 }
 az.sideSelect.addEventListener("change", () => {
   orientAnalyzeBoardForSide();
-  if (analysis) { renderAnalyzeMoveList(); renderAccuracy(); }
+  if (analysis) { renderAnalyzeMoveList(); renderAccuracy(); renderFlaggedList(); }
   if (!puzzleMode) renderAnalyzeBoard();
 });
 
@@ -811,6 +811,7 @@ function timeSummary() {
   if (!clocks) return [];
   const tc = loadedGame.timeControl;
   const want = az.sideSelect.value;
+  const mine = mySide();
   const lines = [];
   for (const [side, parity] of [["White", 0], ["Black", 1]]) {
     if (want !== "both" && want !== side.toLowerCase()) continue;
@@ -831,12 +832,13 @@ function timeSummary() {
     if (burned.length === 0) continue;
     const used = burned.reduce((a, b) => a + b.t, 0);
     const nums = burned.slice(0, 5).map(({ i }) => Math.floor(i / 2) + 1).join(", ");
+    const own = mine === side.toLowerCase();
     let line = `${side}: ${burned.length} long think${burned.length === 1 ? "" : "s"} in quiet positions `
-      + `(moves ${nums}) took ${fmtSecs(used)}, ${Math.round((100 * used) / total)}% of your time.`;
+      + `(moves ${nums}) took ${fmtSecs(used)}, ${Math.round((100 * used) / total)}% of ${own ? "your" : "their"} time.`;
     const bad = analysis.filter((m, i) => i % 2 === parity && (m.grade === "mistake" || m.grade === "blunder"));
     if (bad.length) {
       const left = bad.reduce((a, m) => a + clocks[m.ply], 0) / bad.length;
-      line += ` Your ${bad.length} mistake${bad.length === 1 ? "" : "s"} came with ${fmtSecs(left)} left on average.`;
+      line += ` ${own ? "Your" : "Their"} ${bad.length} mistake${bad.length === 1 ? "" : "s"} came with ${fmtSecs(left)} left on average.`;
     }
     lines.push(line);
   }
@@ -950,7 +952,7 @@ function renderFlaggedList() {
 
     if (hasPlayedLine(m)) {
       const after = document.createElement("div");
-      after.textContent = "— after your move:";
+      after.textContent = mover === mySide() ? "— after your move:" : "— after their move:";
       div.appendChild(after);
       const played = document.createElement("div");
       played.className = "line lineMoves";

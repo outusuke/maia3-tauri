@@ -139,19 +139,27 @@ function computeAccuracy(moves) {
   return out;
 }
 
+// Played games know the side; for a pasted PGN, grading one side is the only hint it's yours
+function mySide() {
+  const color = loadedGame && loadedGame.myColor;
+  if (color === "white" || color === "black") return color;
+  const graded = az.sideSelect.value;
+  return graded === "both" ? null : graded;
+}
+
 function renderAccuracyTiles(stats, sides) {
-  const mine = loadedGame && (loadedGame.myColor === "white" || loadedGame.myColor === "black") ? loadedGame.myColor : null;
+  const mine = mySide();
   const order = mine && sides.includes(mine) ? [mine, ...sides.filter((s) => s !== mine)] : sides;
   const tiles = document.getElementById("accTiles");
   tiles.textContent = "";
   order.forEach((side, i) => {
     const v = stats[side].overall;
     const tile = document.createElement("div");
-    tile.className = "statTile" + (mine && i > 0 ? " dim" : "");
+    tile.className = "statTile" + (mine && side !== mine ? " dim" : "");
     const num = document.createElement("b");
     num.textContent = v === null ? "–" : `${Math.round(v)}%`;
     const label = document.createElement("span");
-    label.textContent = mine ? (i === 0 ? "Your accuracy" : `Maia ${els.eloSlider.value}`) : (side === "white" ? "White" : "Black");
+    label.textContent = !mine ? (side === "white" ? "White" : "Black") : side === mine ? "Your accuracy" : `Maia ${els.eloSlider.value}`;
     tile.append(num, label);
     tiles.appendChild(tile);
   });
