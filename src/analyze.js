@@ -24,6 +24,7 @@ const az = {
   moveList: document.getElementById("analyzeMoveList"),
   movesToggle: document.getElementById("az-moves-toggle"),
   accuracyPanel: document.getElementById("accuracyPanel"),
+  reviewHints: document.getElementById("reviewHints"),
   accuracyBody: document.getElementById("accuracyBody"),
   flaggedPanel: document.getElementById("flaggedPanel"),
   flaggedList: document.getElementById("flaggedList"),

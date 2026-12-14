@@ -855,15 +855,19 @@ function openingNote() {
   return `${head} Left the named lines at ${label} ${exit.san}${graded}.`;
 }
 
-function addHint(text) {
-  const note = document.createElement("div");
-  note.className = "hint";
-  note.textContent = text;
-  az.flaggedList.appendChild(note);
+function renderReviewHints() {
+  az.reviewHints.textContent = "";
+  for (const text of [openingNote(), ...timeSummary()].filter(Boolean)) {
+    const note = document.createElement("div");
+    note.className = "hint";
+    note.textContent = text;
+    az.reviewHints.appendChild(note);
+  }
 }
 
 function renderFlaggedList() {
   az.flaggedList.innerHTML = "";
+  renderReviewHints();
   const flagged = analysis
     .map((m, i) => ({ m, i }))
     .filter(({ m }) => m.grade === "mistake" || m.grade === "blunder" || m.missedChance)
@@ -876,14 +880,10 @@ function renderFlaggedList() {
 
   if (flagged.length === 0) {
     az.flaggedList.innerHTML = '<div class="emptyHint">No mistakes or blunders flagged — nice game!</div>';
-    const opening = openingNote();
-    if (opening) addHint(opening);
     az.practiceBtn.style.display = "none";
     az.practiceSideRow.style.display = "none";
     return;
   }
-
-  for (const text of [openingNote(), ...timeSummary()].filter(Boolean)) addHint(text);
 
   const extra = [];
   for (const [rank, { m, i }] of flagged.entries()) {

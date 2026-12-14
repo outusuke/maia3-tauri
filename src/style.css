@@ -272,7 +272,10 @@ button.small.wide { width: 100%; }
 .paneTabs { display: none !important; }
 #analyzeTab:not(.hasGame) .paneEngine { display: none !important; }
 #analyzeTab.hasGame .paneEngine { order: 3; }
-#analyzeTab.practicing .paneMoves:not(#evalGraphBox) { display: none !important; }
+#analyzeTab.practicing .paneMoves:not(#evalGraphBox):not(#flaggedPanel) { display: none !important; }
+/* the list shows the answers, so it waits until the puzzles are done */
+#analyzeTab:not(.practiceDone) #flaggedPanel { display: none !important; }
+#analyzeTab.practicing #practiceBtn { display: none !important; }
 #analyzeTab.practicing #puzzlePanelV2 { order: -1; }
 
 #enginePanel:not(:has(#engEnable:checked)),

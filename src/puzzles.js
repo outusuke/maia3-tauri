@@ -107,6 +107,7 @@ function enterPuzzleMode() {
   puzzleIndex = 0;
   puzzleSolved = 0;
   az.puzzlePanel.classList.add("show");
+  document.getElementById("analyzeTab").classList.remove("practiceDone");
   document.getElementById("analyzeTab").classList.add("practicing");
   az.side.scrollTo({ top: 0, behavior: "smooth" });
   loadPuzzle();
@@ -409,6 +410,8 @@ function finishPuzzles() {
   az.puzzleDoneActions.style.display = "flex";
   setPuzzleProgress(`Done! Solved ${puzzleSolved} / ${puzzles.length}.`, 1);
   az.puzzlePrompt.textContent = "";
+  document.getElementById("analyzeTab").classList.add("practiceDone");
+  az.flaggedPanel.classList.remove("listCollapsed");
 }
 
 function leavePuzzleAtMistake() {
@@ -447,7 +450,7 @@ function exitPuzzleMode() {
   // a single-move retry replaced the list
   if (analysis) updatePracticeControls();
   az.puzzlePanel.classList.remove("show");
-  document.getElementById("analyzeTab").classList.remove("practicing");
+  document.getElementById("analyzeTab").classList.remove("practicing", "practiceDone");
   renderAnalyzeBoard();
 }
 
