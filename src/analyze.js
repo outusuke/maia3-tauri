@@ -61,6 +61,7 @@ let analyzeOpts = { lines: 3, capSecs: 5 }; // capSecs 0 = no per-search time ca
 let loadedGame = null;      // {startFen, sans, fens}
 let analysis = null;        // Vec<MoveAnalysis> from analyze_moves
 let azViewPly = 0;          // 0 = start position, i = after sans[i-1]
+let azFlippedByUser = false;
 let azFlipped = false;      // Analyze board orientation (true = Black at the bottom)
 let stockfishStarted = false;
 // Side line off the game: an engine line being previewed, or the user's own moves.

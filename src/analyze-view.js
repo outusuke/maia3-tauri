@@ -577,7 +577,9 @@ az.flipBtn.addEventListener("click", () => {
     return;
   }
   azFlipped = !azFlipped;
+  azFlippedByUser = true;
   renderAnalyzeBoard();
+  if (analysis) { renderAccuracy(); renderReviewHints(); refreshPlayedLabels(); }
 });
 
 function orientAnalyzeBoardForSide() {
@@ -588,6 +590,7 @@ function orientAnalyzeBoardForSide() {
 
 function loadAnalysisGame(game) {
   loadedGame = game;
+  azFlippedByUser = false;
   hiResetForGame();
   analysis = null;
   evalHoverPly = null; // pointerleave doesn't fire while the graph is hidden
