@@ -97,7 +97,7 @@ function renderRecentGames() {
 async function loadRecentGame(g) {
   try {
     const parsed = await invoke("parse_pgn", { pgnText: g.pgn });
-    loadAnalysisGame({ startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis, myColor: g.color,
+    loadAnalysisGame({ startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis, myColor: g.color, elo: g.elo,
       clocks: parseClocks(g.pgn, parsed.sans.length), timeControl: parseTimeControl(parsed.headers),
     });
     az.pgnInput.value = g.pgn;

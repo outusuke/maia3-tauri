@@ -848,6 +848,7 @@ function sendGameToAnalyze() {
     sans: state.sanHistory.slice(),
     fens,
     myColor: selfPlay ? "both" : playerColor,
+    elo: els.eloSlider.value,
     clocks: clock && clockLog.length === state.sanHistory.length ? clockLog.slice() : null,
     timeControl: clock ? { base: clock.base / 1000, inc: clock.inc / 1000 } : null,
   });
