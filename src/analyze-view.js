@@ -616,13 +616,47 @@ function loadAnalysisGame(game) {
   panel.querySelector("h2").addEventListener("click", () => panel.classList.toggle("collapsed"));
 });
 
+// One [%clk] per ply or nothing, so a PGN with variations or missing clocks can't misalign
+function parseClocks(pgn, plies) {
+  const clocks = [];
+  const re = /\[%clk\s+(\d+):(\d+):(\d+(?:\.\d+)?)\]/g;
+  let m;
+  while ((m = re.exec(pgn))) clocks.push(+m[1] * 3600 + +m[2] * 60 + +m[3]);
+  return clocks.length === plies ? clocks : null;
+}
+
+function parseTimeControl(headers) {
+  const h = headers.find(([k]) => k === "TimeControl");
+  const m = h && /^(\d+)(?:\+(\d+))?$/.exec(h[1]);
+  return m ? { base: +m[1], inc: +(m[2] || 0) } : null;
+}
+
+function fmtSecs(s) {
+  s = Math.round(s);
+  return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`;
+}
+
+function moveTimeNote(i) {
+  const clocks = loadedGame && loadedGame.clocks;
+  if (!clocks) return null;
+  const tc = loadedGame.timeControl;
+  const prev = i >= 2 ? clocks[i - 2] : tc ? tc.base : null;
+  const parts = [];
+  if (prev !== null) parts.push(`${fmtSecs(Math.max(0, prev + (tc ? tc.inc : 0) - clocks[i]))} spent`);
+  parts.push(`${fmtSecs(clocks[i])} left`);
+  return parts.join(" · ");
+}
+
 az.loadBtn.addEventListener("click", async () => {
   az.loadError.textContent = "";
   const text = az.pgnInput.value.trim();
   if (!text) { az.loadError.textContent = "Paste a PGN first."; return; }
   try {
     const parsed = await invoke("parse_pgn", { pgnText: text });
-    loadAnalysisGame({ startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis });
+    loadAnalysisGame({
+      startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis,
+      clocks: parseClocks(text, parsed.sans.length), timeControl: parseTimeControl(parsed.headers),
+    });
   } catch (err) {
     az.loadError.textContent = String(err);
   }
@@ -827,6 +861,12 @@ function renderFlaggedList() {
       head.append(retry);
     }
     div.appendChild(head);
+    const timeNote = moveTimeNote(i);
+    if (timeNote) {
+      const timeLine = document.createElement("div");
+      timeLine.textContent = `— ${timeNote}`;
+      div.appendChild(timeLine);
+    }
 
     if (hasPlayedLine(m)) {
       const after = document.createElement("div");
