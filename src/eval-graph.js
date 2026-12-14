@@ -211,6 +211,8 @@ function renderEvalInfo(ply) {
   const before = evalLabel(m.evalBeforeCp, m.mateBefore);
   const after = evalLabel(m.evalAfterCp, m.mateAfter);
   add(` · eval ${before === after ? after : `${before} → ${after}`}`, "evalMuted");
+  const timeNote = moveTimeNote(ply - 1);
+  if (timeNote) add(` · ${timeNote}`, "evalMuted");
 
   if (!puzzleMode && !isPositiveGrade(m.grade) && m.bestMoveSan) {
     add(" · better: ", "evalMuted");
