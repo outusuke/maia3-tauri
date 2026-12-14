@@ -769,7 +769,7 @@ function renderAnalyzeMoveList() {
 }
 az.sideSelect.addEventListener("change", () => {
   orientAnalyzeBoardForSide();
-  if (analysis) { renderAnalyzeMoveList(); renderAccuracy(); renderFlaggedList(); }
+  if (analysis) { renderAnalyzeMoveList(); renderAccuracy(); renderReviewHints(); refreshPlayedLabels(); }
   if (!puzzleMode) renderAnalyzeBoard();
 });
 
@@ -874,6 +874,14 @@ function openingNote() {
   return `${head} ${side} left book with ${label} ${exit.san}${graded}.`;
 }
 
+function playedLabel(mover) {
+  return mover === mySide() ? "— after your move:" : "— after their move:";
+}
+
+function refreshPlayedLabels() {
+  az.flaggedList.querySelectorAll("[data-mover]").forEach((el) => { el.textContent = playedLabel(el.dataset.mover); });
+}
+
 function renderReviewHints() {
   az.reviewHints.textContent = "";
   for (const text of [openingNote(), ...timeSummary()].filter(Boolean)) {
@@ -952,7 +960,8 @@ function renderFlaggedList() {
 
     if (hasPlayedLine(m)) {
       const after = document.createElement("div");
-      after.textContent = mover === mySide() ? "— after your move:" : "— after their move:";
+      after.dataset.mover = mover;
+      after.textContent = playedLabel(mover);
       div.appendChild(after);
       const played = document.createElement("div");
       played.className = "line lineMoves";
