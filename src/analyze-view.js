@@ -25,7 +25,7 @@ function azBadgeAt(ply) {
   if (!analysis || ply === 0) return null;
   const m = analysis[ply - 1];
   const sq = m && m.uci ? m.uci.slice(2, 4) : null;
-  return sq ? { square: sq, grade: m.grade } : null;
+  return sq ? { square: sq, grade: displayGrade(ply - 1) } : null;
 }
 
 function fenKey(fen) { return fen.split(" ").slice(0, 4).join(" "); }
@@ -752,8 +752,9 @@ function renderAnalyzeMoveList() {
         const graded = analysis && analysis[m.ply - 1];
         if (graded && (side === "both" || side === sideToMove(graded.fenBefore))) {
           const chip = document.createElement("span");
-          chip.className = `gradeChip ${gradeClass(graded.grade)}`;
-          chip.title = EVAL_GRADE_NAME[graded.grade] ?? graded.grade;
+          const shown = displayGrade(m.ply - 1);
+          chip.className = `gradeChip ${gradeClass(shown)}`;
+          chip.title = EVAL_GRADE_NAME[shown] ?? shown;
           cell.appendChild(chip);
         }
         cell.append(m.san);
@@ -842,17 +843,33 @@ function timeSummary() {
   return lines;
 }
 
+let openingCache = { game: null, found: null };
+function openingFound() {
+  if (openingCache.game !== loadedGame) {
+    const found = loadedGame.startFen === STANDARD_FEN ? findOpening(loadedGame.fens) : null;
+    openingCache = { game: loadedGame, found };
+  }
+  return openingCache.found;
+}
+
+// Moves up to the last named position are theory; only the unremarkable grades give way to "book".
+function displayGrade(i) {
+  const m = analysis[i];
+  const found = loadedGame && openingFound();
+  return found && i < found.plies && ["good", "best", "onlymove"].includes(m.grade) ? "book" : m.grade;
+}
+
 function openingNote() {
-  if (loadedGame.startFen !== STANDARD_FEN) return null;
-  const found = findOpening(loadedGame.fens);
+  const found = openingFound();
   if (!found) return null;
   const head = `Opening: ${found.name} (${found.eco}).`;
   const exit = analysis[found.plies];
-  if (!exit) return `${head} The whole game stayed in named lines.`;
+  if (!exit) return `${head} The whole game stayed in book.`;
   const num = Math.floor(found.plies / 2) + 1;
   const label = found.plies % 2 === 0 ? `${num}.` : `${num}...`;
-  const graded = ["inaccuracy", "mistake", "blunder"].includes(exit.grade) ? `, graded ${exit.grade}` : "";
-  return `${head} Left the named lines at ${label} ${exit.san}${graded}.`;
+  const side = sideToMove(exit.fenBefore) === "white" ? "White" : "Black";
+  const graded = ["inaccuracy", "mistake", "blunder"].includes(exit.grade) ? ` (${exit.grade})` : "";
+  return `${head} ${side} left book with ${label} ${exit.san}${graded}.`;
 }
 
 function renderReviewHints() {

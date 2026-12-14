@@ -23,6 +23,7 @@ const GRADE_BADGE_ICON = {
   onlymove: "img/classifications/critical.png",
   best: "img/classifications/best.png",
   good: "img/classifications/okay.png",
+  book: "img/classifications/book.svg",
   inaccuracy: "img/classifications/inaccuracy.png",
   mistake: "img/classifications/mistake.png",
   blunder: "img/classifications/blunder.png",

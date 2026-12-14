@@ -1,8 +1,8 @@
 // Eval graph: Y axis is win probability (Lichess curve); linear centipawns would flatten most games near zero.
 const EVAL_GRADE_COLORS = { brilliant: "#26c2c2", onlymove: "#5b9bd5", inaccuracy: "#e3c96b", mistake: "#f0a860", blunder: "#e05555" };
 const EVAL_GRADE_RADIUS = { brilliant: 5, onlymove: 4.5, inaccuracy: 3.5, mistake: 4.5, blunder: 5.5 };
-const EVAL_GRADE_MARK = { good: "", best: "", onlymove: "!", brilliant: "!!", inaccuracy: "?!", mistake: "?", blunder: "??" };
-const EVAL_GRADE_NAME = { good: "Good", best: "Best", onlymove: "Only move", brilliant: "Brilliant", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
+const EVAL_GRADE_MARK = { book: "", good: "", best: "", onlymove: "!", brilliant: "!!", inaccuracy: "?!", mistake: "?", blunder: "??" };
+const EVAL_GRADE_NAME = { book: "Book", good: "Good", best: "Best", onlymove: "Only move", brilliant: "Brilliant", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
 let evalHoverPly = null;
 let evalDragging = false;
 let evalGeom = null;       // { left, plotW, n } from the last draw, for hit-testing
@@ -204,8 +204,9 @@ function renderEvalInfo(ply) {
   if (!m) return;
   const num = Math.floor((ply - 1) / 2) + 1;
   const label = (ply - 1) % 2 === 0 ? `${num}.` : `${num}...`;
-  add(`${label} ${m.san}${EVAL_GRADE_MARK[m.grade]}`, "evalMove");
-  add(` ${EVAL_GRADE_NAME[m.grade]}`, gradeClass(m.grade));
+  const shown = displayGrade(ply - 1);
+  add(`${label} ${m.san}${EVAL_GRADE_MARK[shown]}`, "evalMove");
+  add(` ${EVAL_GRADE_NAME[shown]}`, gradeClass(shown));
 
   const before = evalLabel(m.evalBeforeCp, m.mateBefore);
   const after = evalLabel(m.evalAfterCp, m.mateAfter);

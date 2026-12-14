@@ -487,6 +487,7 @@ button.small.wide { width: 100%; }
 .grade-inaccuracy { color: #e3c96b; }
 .grade-mistake { color: #f0a860; }
 .grade-blunder { color: #ff8a8a; }
+.grade-book { color: #c7a27a; }
 .gradeChip { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .gradeChip.grade-good { background: #4caf6b; }
 .gradeChip.grade-best { background: #3fbf6a; }
@@ -495,6 +496,7 @@ button.small.wide { width: 100%; }
 .gradeChip.grade-inaccuracy { background: #e3c96b; }
 .gradeChip.grade-mistake { background: #f0a860; }
 .gradeChip.grade-blunder { background: #e05555; }
+.gradeChip.grade-book { background: #a88865; }
 
 #flaggedList { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .flaggedItem {
