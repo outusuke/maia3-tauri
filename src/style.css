@@ -131,6 +131,9 @@ main { height: 100%; overflow: hidden; }
 }
 .hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .emptyHint { color: var(--muted); font-size: 12.5px; padding: 6px 2px; }
+#reviewHints { display: grid; gap: 8px; margin-top: 12px; }
+.reviewNote { padding: 8px 10px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel-bg-2); font-size: 13px; line-height: 1.45; }
+.reviewTag { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 
 select, input[type="text"], textarea {
   min-height: 40px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;

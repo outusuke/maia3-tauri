@@ -820,7 +820,7 @@ az.flaggedHeading.addEventListener("click", () => az.flaggedPanel.classList.togg
 const KEY_MOMENT_LIMIT = 3;
 
 // Rule of thumb, not measured: a long think is 3x the median move time and at least 20s.
-// Quiet means several moves were within the engine's acceptable margin and nothing went wrong.
+// Quiet: several moves within the engine's margin, nothing went wrong, and no capture or check on either side.
 function timeSummary() {
   const clocks = loadedGame && loadedGame.clocks;
   if (!clocks) return [];
@@ -839,23 +839,24 @@ function timeSummary() {
     const sorted = moves.map((x) => x.t).sort((a, b) => a - b);
     const median = sorted[Math.floor(sorted.length / 2)];
     const total = sorted.reduce((a, b) => a + b, 0);
+    const sharp = (i) => /[x+#]/.test(analysis[i].san) || (i > 0 && /[x+#]/.test(analysis[i - 1].san));
     const burned = moves.filter(({ i, t }) => {
       const m = analysis[i];
-      return t >= Math.max(20, 3 * median) && !["onlymove", "mistake", "blunder"].includes(m.grade)
+      return t >= Math.max(20, 3 * median) && !sharp(i) && !["onlymove", "mistake", "blunder"].includes(m.grade)
         && (m.acceptableMoves || []).length >= 2;
     });
     if (burned.length === 0) continue;
     const used = burned.reduce((a, b) => a + b.t, 0);
     const nums = burned.slice(0, 5).map(({ i }) => Math.floor(i / 2) + 1).join(", ");
     const own = mine === side.toLowerCase();
-    let line = `${side}: ${burned.length} long think${burned.length === 1 ? "" : "s"} in quiet positions `
+    let line = `${burned.length} long think${burned.length === 1 ? "" : "s"} in quiet positions `
       + `(moves ${nums}) took ${fmtSecs(used)}, ${Math.round((100 * used) / total)}% of ${own ? "your" : "their"} time.`;
     const bad = analysis.filter((m, i) => i % 2 === parity && (m.grade === "mistake" || m.grade === "blunder"));
     if (bad.length) {
       const left = bad.reduce((a, m) => a + clocks[m.ply], 0) / bad.length;
       line += ` ${own ? "Your" : "Their"} ${bad.length} mistake${bad.length === 1 ? "" : "s"} came with ${fmtSecs(left)} left on average.`;
     }
-    lines.push(line);
+    lines.push({ tag: `Clock · ${side}`, text: line });
   }
   return lines;
 }
@@ -876,17 +877,22 @@ function displayGrade(i) {
   return found && i < found.plies && ["good", "best", "onlymove"].includes(m.grade) ? "book" : m.grade;
 }
 
+function moveLabel(i) {
+  return `${Math.floor(i / 2) + 1}${i % 2 === 0 ? "." : "..."} ${analysis[i].san}`;
+}
+
 function openingNote() {
   const found = openingFound();
   if (!found) return null;
-  const head = `Opening: ${found.name} (${found.eco}).`;
+  const head = `${found.name} (${found.eco}).`;
   const exit = analysis[found.plies];
-  if (!exit) return `${head} The whole game stayed in book.`;
-  const num = Math.floor(found.plies / 2) + 1;
-  const label = found.plies % 2 === 0 ? `${num}.` : `${num}...`;
-  const side = sideToMove(exit.fenBefore) === "white" ? "White" : "Black";
-  const graded = ["inaccuracy", "mistake", "blunder"].includes(exit.grade) ? ` (${exit.grade})` : "";
-  return `${head} ${side} left book with ${label} ${exit.san}${graded}.`;
+  if (!exit) return { tag: "Opening", text: `${head} The whole game stayed in book.` };
+  if (["inaccuracy", "mistake", "blunder"].includes(exit.grade)) {
+    const side = sideToMove(exit.fenBefore) === "white" ? "White" : "Black";
+    return { tag: "Opening", text: `${head} ${side} left theory with ${moveLabel(found.plies)} (${exit.grade}).` };
+  }
+  // the name table is sparse, so its last hit is not where the players left theory
+  return { tag: "Opening", text: `${head} Named through ${moveLabel(found.plies - 1)}.` };
 }
 
 function playedLabel(mover) {
@@ -899,10 +905,13 @@ function refreshPlayedLabels() {
 
 function renderReviewHints() {
   az.reviewHints.textContent = "";
-  for (const text of [openingNote(), ...timeSummary()].filter(Boolean)) {
+  for (const { tag, text } of [openingNote(), ...timeSummary()].filter(Boolean)) {
     const note = document.createElement("div");
-    note.className = "hint";
-    note.textContent = text;
+    note.className = "reviewNote";
+    const label = document.createElement("span");
+    label.className = "reviewTag";
+    label.textContent = tag;
+    note.append(label, text);
     az.reviewHints.appendChild(note);
   }
 }
