@@ -237,6 +237,11 @@ function renderEvalLegend() {
   az.evalLegend.textContent = "";
   const GRADE_NOUN_PLURAL = { brilliant: "brilliant moves", onlymove: "only moves", inaccuracy: "inaccuracies", mistake: "mistakes", blunder: "blunders" };
   const GRADE_NOUN_SINGULAR = { brilliant: "brilliant move", onlymove: "only move", inaccuracy: "inaccuracy", mistake: "mistake", blunder: "blunder" };
+  const scope = az.sideSelect.value;
+  const scopeLabel = document.createElement("span");
+  scopeLabel.className = "evalLegendScope";
+  scopeLabel.textContent = scope === "both" ? "Both sides" : scope[0].toUpperCase() + scope.slice(1);
+  az.evalLegend.appendChild(scopeLabel);
   for (const g of ["brilliant", "onlymove", "inaccuracy", "mistake", "blunder"]) {
     const matches = gradeMatches(g);
     const item = document.createElement("button");

@@ -256,6 +256,12 @@ body.noGame .sheetClose { display: none; }
   display: none; position: absolute; top: 0; bottom: 0; left: -22px; width: 12px; border-radius: 8px;
   background: #0b0b0a; overflow: hidden;
 }
+.evalBar { width: 16px; left: -26px; box-shadow: 0 0 0 1px var(--border); }
+.evalBar span {
+  position: absolute; left: 0; right: 0; bottom: 4px; z-index: 1; text-align: center; font-size: 9px; font-weight: 700;
+  writing-mode: vertical-rl; transform: rotate(180deg); color: #fff; mix-blend-mode: difference; pointer-events: none;
+}
+.evalBar.flipped span { top: 4px; bottom: auto; }
 .evalBar b { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #eee; transition: height .4s; }
 .evalBar.flipped b { top: 0; bottom: auto; }
 
@@ -268,7 +274,6 @@ body.noGame .sheetClose { display: none; }
 :root[data-theme="minimal"] body { background: radial-gradient(1200px 600px at 70% -10%, #2a2417 0, transparent 60%), var(--bg); }
 :root[data-theme="minimal"] button.primary { box-shadow: 0 8px 24px rgba(232, 176, 74, .2); }
 :root[data-theme="minimal"] button.primary:disabled { background: var(--panel-bg-2); color: #6d675c; box-shadow: none; }
-:root[data-theme="minimal"] .chips button.active { background: var(--text); color: #111; }
 :root[data-theme="minimal"] .presets button.active { background: var(--text); border-color: var(--text); color: #111; }
 :root[data-theme="minimal"] .presets button { border-color: transparent; }
 :root[data-theme="minimal"] #active-model-name { background: rgba(232, 176, 74, .14); color: var(--accent); }
@@ -404,3 +409,17 @@ body.noGame .sheetClose { display: none; }
 /* self-play is always "thinking", so skip the looping animations */
 body.watching .statusLine[data-mood="thinking"]::after { animation: none; content: "…"; }
 body.watching .oppCard[data-mood="thinking"] .oppAvatar::after { animation: none; opacity: .6; transform: scale(1.1); }
+
+input[type="checkbox"] { accent-color: var(--accent); }
+.evalLegendScope { align-self: center; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.arrowChip { border: 1px solid transparent; }
+.arrowChip:not(:has(input:checked)) { opacity: .6; }
+.arrowChip:has(input:checked) { border-color: var(--border); }
+.arrowChip:has(input:checked)::after { content: "\2713"; font-size: 11px; }
+:root[data-theme="minimal"] #side-select { gap: 22px; padding-bottom: 22px; }
+:root[data-theme="minimal"] #side-select button { position: relative; }
+:root[data-theme="minimal"] #side-select button::after {
+  content: attr(aria-label); position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px;
+  white-space: nowrap; font-size: 11px; font-weight: 400; color: var(--muted);
+}
+:root[data-theme="minimal"] #side-select button.active::after { color: var(--text); font-weight: 600; }

@@ -395,14 +395,17 @@
   }, true);
   wrap("loadAnalysisGame", { after: syncEst });
 
-  const evalBar = $("evalBar"), evalFill = $("evalBarFill");
+  const evalBar = $("evalBar"), evalFill = $("evalBarFill"), evalNum = $("evalBarNum");
   function syncEvalBar() {
     evalBar.hidden = !analysis || analysis.length === 0;
     if (evalBar.hidden) return;
     const ply = Math.min(azViewPly, analysis.length);
-    const cp = ply === 0
-      ? evalWhiteCp(analysis[0].evalBeforeCp, analysis[0].mateBefore)
-      : evalWhiteCp(analysis[ply - 1].evalAfterCp, analysis[ply - 1].mateAfter);
+    const [rawCp, rawMate] = ply === 0
+      ? [analysis[0].evalBeforeCp, analysis[0].mateBefore]
+      : [analysis[ply - 1].evalAfterCp, analysis[ply - 1].mateAfter];
+    const cp = evalWhiteCp(rawCp, rawMate);
+    evalNum.textContent = evalLabel(rawCp, rawMate);
+    evalBar.title = `Evaluation ${evalNum.textContent}`;
     evalFill.style.height = `${evalWinPct(cp)}%`;
     evalBar.classList.toggle("flipped", azFlipped);
   }

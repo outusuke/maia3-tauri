@@ -518,7 +518,7 @@ button.small.wide { width: 100%; }
   background: var(--panel-bg-2); border: 1px solid var(--border); border-radius: 8px;
   cursor: crosshair; touch-action: none; user-select: none;
 }
-#evalInfo { min-height: 20px; margin-top: 8px; font-size: 13px; }
+#evalInfo { min-height: 2.9em; margin-top: 8px; font-size: 13px; line-height: 1.4; }
 #evalInfo .evalMove { font-weight: 600; }
 #evalInfo .evalMuted { color: var(--muted); }
 #evalLine:empty { display: none; }
