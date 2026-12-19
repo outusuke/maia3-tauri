@@ -456,6 +456,11 @@ document.addEventListener("keydown", (e) => {
     else azGo(navTargets[e.key]);
     return;
   }
+  if (e.key === "Enter" && puzzleMode && puzzleLocked && !e.target.closest("button, a")) {
+    e.preventDefault();
+    az.puzzleNextBtn.click();
+    return;
+  }
   if (e.key === "Escape") {
     if (variation) {
       e.preventDefault();
