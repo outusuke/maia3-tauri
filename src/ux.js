@@ -134,6 +134,18 @@
     document.body.classList.toggle("watching", selfPlay);
   }
 
+  // ---------- opening name under the opponent ----------
+  const oppOpening = $("oppOpening");
+  let openingKey = "";
+  function syncOpening() {
+    const key = `${startFen}|${posHistory.length}|${posHistory[posHistory.length - 1].fen}`;
+    if (key === openingKey) return;
+    openingKey = key;
+    const found = startFen === STANDARD_FEN && posHistory.length > 1 ? findOpening(posHistory.slice(1).map((p) => p.fen)) : null;
+    oppOpening.textContent = found ? `${found.name} (${found.eco})` : "";
+    oppOpening.title = found ? found.name : "";
+  }
+
   // ---------- result card ----------
   const resultCard = $("resultCard");
   const resultBox = resultCard.querySelector(".overlayCard");
@@ -264,6 +276,7 @@
     $("sheet-note").hidden = !(gameStarted && !isGameOver());
     syncSheetSummary();
     syncOpp();
+    syncOpening();
 
     const plies = (state.sanHistory || []).length;
     if (sessionIsReady() && plies === lastPlies + 1) playSound(soundFor(state.sanHistory[plies - 1]));

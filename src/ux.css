@@ -145,6 +145,8 @@ kbd {
 .oppInfo { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .oppInfo b { font-size: 15px; }
 .oppInfo span { font-size: 12.5px; color: var(--muted); }
+.oppInfo span:empty { display: none; }
+#oppOpening { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oppState { padding: 4px 10px; border-radius: 999px; background: var(--panel-bg-2); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .oppState:empty { display: none; }
 .oppCard[data-mood="yours"] .oppState { background: rgba(111, 208, 140, .16); color: #6fd08c; }
