@@ -1,5 +1,5 @@
 use crate::brilliant::{is_brilliant, BrilliantInput, Eval};
-use crate::engine::Engine;
+use crate::engine::{Engine, PvLine};
 use crate::game::move_to_san;
 use crate::pgn::ParsedGame;
 use crate::sacrifice::is_sacrifice;
@@ -160,7 +160,8 @@ fn is_obvious_capture(board: &Board, mv: ChessMove, board_after: &Board) -> bool
     !can_retake || piece_value(victim) >= piece_value(mover)
 }
 
-/// Reuses the top-line search for the played move's eval when it matches; otherwise runs a second single-line search.
+/// Reuses the top-line search for the played move's eval when it matches; otherwise searches the position after it,
+/// and that search doubles as the next move's before-position search.
 pub fn analyze_game(
     engine: &mut Engine,
     parsed: &ParsedGame,
@@ -170,12 +171,16 @@ pub fn analyze_game(
     let mut board = start_board;
     let mut out: Vec<MoveAnalysis> = Vec::with_capacity(parsed.ucis.len());
     let mut capture_squares: Vec<Option<Square>> = Vec::new();
+    let mut carried: Option<Vec<PvLine>> = None;
 
     for (ply, (uci, san)) in parsed.ucis.iter().zip(parsed.sans.iter()).enumerate() {
         let fen_before = format!("{board}");
         let side_to_move = board.side_to_move();
 
-        let lines = engine.analyze(&fen_before, config.depth, config.multipv, config.move_timeout)?;
+        let lines = match carried.take() {
+            Some(lines) => lines,
+            None => engine.analyze(&fen_before, config.depth, config.multipv, config.move_timeout)?,
+        };
         let best = lines
             .iter()
             .find(|l| l.multipv == 1)
@@ -203,15 +208,18 @@ pub fn analyze_game(
             (best_effective, to_eval(best.score_cp, best.mate, 1), Vec::new())
         } else {
             let after_fen = format!("{board_after}");
-            let after_lines = engine.analyze(&after_fen, config.depth, 1, config.move_timeout)?;
+            let after_lines = engine.analyze(&after_fen, config.depth, config.multipv, config.move_timeout)?;
             let after_best = after_lines
-                .first()
+                .iter()
+                .find(|l| l.multipv == 1)
                 .ok_or("engine returned no line for the played move")?;
-            (
+            let scored = (
                 -effective_cp(after_best.score_cp, after_best.mate),
                 to_eval(after_best.score_cp, after_best.mate, -1),
                 after_best.pv.clone(),
-            )
+            );
+            carried = Some(after_lines);
+            scored
         };
 
         let loss = (winning_chances(best_effective) - winning_chances(played_effective)).max(0.0);
