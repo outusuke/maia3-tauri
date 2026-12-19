@@ -442,6 +442,49 @@
   ["renderAnalyzeBoard", "renderFlaggedList", "loadAnalysisGame", "enterPuzzleMode", "exitPuzzleMode", "resumePractice"]
     .forEach((n) => wrap(n, { after: syncMoments }));
 
+  // ---------- Review: copy the game with evals, grades and best moves as a PGN ----------
+  const GRADE_NAG = { brilliant: "$3", inaccuracy: "$6", mistake: "$2", blunder: "$4" };
+  const evalTag = (cp, mate) => (typeof cp === "number" ? (cp / 100).toFixed(2) : typeof mate === "number" ? `#${mate}` : null);
+  const pgnTag = ([k, v]) => `[${k} "${String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"]`;
+
+  function annotatedPgn() {
+    const g = loadedGame;
+    const tags = g.headers && g.headers.length ? g.headers.map(pgnTag) : [];
+    if (!tags.length) {
+      if (g.timeControl) tags.push(pgnTag(["TimeControl", `${g.timeControl.base}+${g.timeControl.inc}`]));
+      if (g.startFen && g.startFen !== STANDARD_FEN) tags.push(pgnTag(["SetUp", "1"]), pgnTag(["FEN", g.startFen]));
+    }
+    const result = ((g.headers || []).find(([k]) => k === "Result") || [])[1] || "*";
+    const fen = (g.startFen || STANDARD_FEN).split(" ");
+    let white = fen[1] !== "b", num = parseInt(fen[5], 10) || 1, needNum = true;
+    const out = g.sans.map((san, i) => {
+      const m = analysis && analysis[i];
+      let text = white ? `${num}. ${san}` : needNum ? `${num}... ${san}` : san;
+      if (m && GRADE_NAG[m.grade]) text += ` ${GRADE_NAG[m.grade]}`;
+      const note = [];
+      const ev = m && evalTag(m.evalAfterCp, m.mateAfter);
+      if (ev) note.push(`[%eval ${ev}]`);
+      if (g.clocks) note.push(`[%clk ${clkText(g.clocks[i])}]`);
+      if (m && GRADE_NAG[m.grade] && m.bestMoveSan && m.bestMoveSan !== san) note.push(`Best was ${m.bestMoveSan}.`);
+      if (note.length) text += ` { ${note.join(" ")} }`;
+      needNum = note.length > 0;
+      if (!white) num += 1;
+      white = !white;
+      return text;
+    });
+    return `${tags.join("\n")}${tags.length ? "\n\n" : ""}${out.join(" ")} ${result}`;
+  }
+  $("copyAnnotatedBtn").addEventListener("click", async (e) => {
+    const btn = e.currentTarget, pgn = annotatedPgn();
+    try {
+      await clip.write(pgn);
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy annotated PGN"; }, 1200);
+    } catch {
+      window.prompt("Copy PGN:", pgn);
+    }
+  });
+
   // Review choices live in Settings now, so they are remembered across launches
   const REVIEW_PREFS_KEY = "maia3.reviewPrefs";
   function saveReviewPrefs() {

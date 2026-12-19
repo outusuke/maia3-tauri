@@ -679,7 +679,7 @@ az.loadBtn.addEventListener("click", async () => {
     const parsed = await invoke("parse_pgn", { pgnText: text });
     loadAnalysisGame({
       startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis,
-      myColor: sideFromHeaders(parsed.headers),
+      myColor: sideFromHeaders(parsed.headers), headers: parsed.headers,
       clocks: parseClocks(text, parsed.sans.length), timeControl: parseTimeControl(parsed.headers),
     });
   } catch (err) {

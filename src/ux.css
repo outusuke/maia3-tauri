@@ -249,7 +249,8 @@ body.noGame .sheetClose { display: none; }
 .pill.grade-blunder { background: rgba(232, 106, 94, .16); }
 .pill.grade-mistake { background: rgba(240, 168, 96, .16); }
 .flaggedItem .head { align-items: center; justify-content: flex-start; gap: 6px; }
-#importAnotherBtn { display: none; order: 11; text-align: center; }
+#importAnotherBtn, #copyAnnotatedBtn { display: none; order: 11; text-align: center; }
+#analyzeTab.analyzed #copyAnnotatedBtn { display: block; }
 #analyzeTab.hasGame #importAnotherBtn { display: block; }
 
 .evalBar {
