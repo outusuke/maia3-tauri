@@ -6,6 +6,7 @@ use crate::sacrifice::is_sacrifice;
 use chess::{Board, ChessMove, Color, MoveGen, Piece, Square};
 use serde::Serialize;
 use std::str::FromStr;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -167,6 +168,7 @@ pub fn analyze_game(
     parsed: &ParsedGame,
     start_board: Board,
     config: &AnalysisConfig,
+    done: &AtomicUsize,
 ) -> Result<Vec<MoveAnalysis>, String> {
     let mut board = start_board;
     let mut out: Vec<MoveAnalysis> = Vec::with_capacity(parsed.ucis.len());
@@ -336,6 +338,7 @@ pub fn analyze_game(
 
         capture_squares.push(is_capture.then(|| mv.get_dest()));
         board = board_after;
+        done.store(ply + 1, Ordering::Relaxed);
     }
 
     Ok(out)

@@ -20,7 +20,7 @@ use game::{Game, GameState};
 use bundled::list_models;
 use std::collections::HashMap;
 use std::str::FromStr;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, State};
@@ -42,6 +42,7 @@ struct AppState {
     stockfish_opts_dirty: AtomicBool,
     stockfish_last_used: Mutex<Instant>,
     analysis_cancel: Arc<AtomicBool>,
+    analysis_done: AtomicUsize,
     insights: Mutex<Option<Engine>>,
     insights_model: Mutex<Option<String>>,
     insights_last_used: Mutex<Instant>,
@@ -619,10 +620,11 @@ fn analyze_moves(
     );
     let started = Instant::now();
     state.analysis_cancel.store(false, Ordering::SeqCst);
+    state.analysis_done.store(0, Ordering::Relaxed);
     let result = with_stockfish(&app, state.inner(), |eng| {
         eng.new_game()?;
         eng.set_cancel(Some(state.analysis_cancel.clone()));
-        let result = analysis::analyze_game(eng, &parsed, start_board, &config);
+        let result = analysis::analyze_game(eng, &parsed, start_board, &config, &state.analysis_done);
         eng.set_cancel(None);
         result
     });
@@ -632,6 +634,11 @@ fn analyze_moves(
         Err(e) => log::error!("[analysis] failed: {e}"),
     }
     result
+}
+
+#[tauri::command]
+fn analysis_progress(state: State<AppState>) -> usize {
+    state.analysis_done.load(Ordering::Relaxed)
 }
 
 #[tauri::command]
@@ -731,6 +738,7 @@ pub fn run() {
             stockfish_opts_dirty: AtomicBool::new(false),
             stockfish_last_used: Mutex::new(Instant::now()),
             analysis_cancel: Arc::new(AtomicBool::new(false)),
+            analysis_done: AtomicUsize::new(0),
             insights: Mutex::new(None),
             insights_model: Mutex::new(None),
             insights_last_used: Mutex::new(Instant::now()),
@@ -816,6 +824,7 @@ pub fn run() {
             engine_lines,
             analyze_moves,
             cancel_analysis,
+            analysis_progress,
             parse_pgn,
             validate_fen,
             scratch_legal_targets,

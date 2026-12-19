@@ -717,6 +717,15 @@ az.analyzeBtn.addEventListener("click", async () => {
   az.analyzeBtn.disabled = false;
   engRefresh();
   const analysisDepthUsed = parseInt(az.depthSelect.value, 10);
+  const total = loadedGame.sans.length, startedAt = Date.now();
+  const poll = setInterval(async () => {
+    try {
+      const done = await invoke("analysis_progress");
+      if (!analyzingGame || done === 0) return;
+      const left = done >= 3 ? ` · about ${fmtSecs((((Date.now() - startedAt) / done) * (total - done)) / 1000)} left` : "";
+      az.analyzeStatus.textContent = `Analyzing… ${done} / ${total} moves${left}`;
+    } catch {}
+  }, 500);
   try {
     analysis = await invoke("analyze_moves", {
       sans: loadedGame.sans,
@@ -738,6 +747,7 @@ az.analyzeBtn.addEventListener("click", async () => {
   } catch (err) {
     az.analyzeStatus.textContent = String(err) === "cancelled" ? "Analysis cancelled." : "Analysis failed: " + err;
   } finally {
+    clearInterval(poll);
     analyzingGame = false;
     az.analyzeBtn.textContent = "Analyze game";
     az.analyzeBtn.disabled = false;
