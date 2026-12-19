@@ -255,6 +255,11 @@
 
         <div class="panel listCollapsed paneMoves" id="flaggedPanel" style="display:none;">
           <h2 id="flaggedHeading"><span>Key moments <span id="flaggedCount" class="hint"></span></span></h2>
+          <div class="momentNav" id="momentNav" hidden>
+            <button type="button" class="small" id="momentPrev" title="Previous mistake (K)">← Previous</button>
+            <span class="hint" id="momentPos"></span>
+            <button type="button" class="small" id="momentNext" title="Next mistake (J)">Next →</button>
+          </div>
           <div id="flaggedList"></div>
           <button id="practiceBtn" class="primary" style="display:none;">Practice my mistakes →</button>
         </div>
@@ -527,6 +532,7 @@
         <li><kbd>F</kbd><span>Flip the board</span></li>
         <li><kbd>←</kbd><kbd>→</kbd><span>Step through moves</span></li>
         <li><kbd>Home</kbd><kbd>End</kbd><span>Jump to start / current position</span></li>
+        <li><kbd>J</kbd><kbd>K</kbd><span>Next / previous mistake in Review</span></li>
         <li><kbd>Esc</kbd><span>Deselect a piece, close dialogs, leave a side line or practice</span></li>
         <li><kbd>Enter</kbd><span>Next puzzle, once you've solved or revealed one</span></li>
       </ul>

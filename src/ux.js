@@ -413,6 +413,35 @@
   ["renderAnalyzeBoard", "renderAccuracy", "loadAnalysisGame", "enterPuzzleMode", "exitPuzzleMode", "resumePractice"]
     .forEach((n) => wrap(n, { after: syncEvalBar }));
 
+  const momentNav = $("momentNav"), momentPrev = $("momentPrev"), momentNext = $("momentNext"), momentPos = $("momentPos");
+  const keyPlies = () => (analysis || []).flatMap((m, i) => (m.grade === "mistake" || m.grade === "blunder" || m.missedChance ? [i + 1] : []));
+  function syncMoments() {
+    const plies = keyPlies();
+    momentNav.hidden = plies.length === 0;
+    if (momentNav.hidden) return;
+    const at = plies.indexOf(azViewPly);
+    momentPos.textContent = at >= 0 ? `${at + 1} of ${plies.length}` : `${plies.length} in this game`;
+    momentPrev.disabled = puzzleMode || !plies.some((p) => p < azViewPly);
+    momentNext.disabled = puzzleMode || !plies.some((p) => p > azViewPly);
+  }
+  function stepMoment(dir) {
+    const plies = keyPlies();
+    const target = dir > 0 ? plies.find((p) => p > azViewPly) : plies.filter((p) => p < azViewPly).pop();
+    if (target !== undefined) azGoToPly(target);
+  }
+  momentPrev.addEventListener("click", () => stepMoment(-1));
+  momentNext.addEventListener("click", () => stepMoment(1));
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || document.body.dataset.tab !== "analyze") return;
+    if (e.target.closest && e.target.closest("input, textarea, select, summary")) return;
+    const k = e.key.toLowerCase();
+    if (k !== "j" && k !== "k") return;
+    e.preventDefault();
+    stepMoment(k === "j" ? 1 : -1);
+  });
+  ["renderAnalyzeBoard", "renderFlaggedList", "loadAnalysisGame", "enterPuzzleMode", "exitPuzzleMode", "resumePractice"]
+    .forEach((n) => wrap(n, { after: syncMoments }));
+
   // Review choices live in Settings now, so they are remembered across launches
   const REVIEW_PREFS_KEY = "maia3.reviewPrefs";
   function saveReviewPrefs() {
@@ -459,5 +488,6 @@
   syncNavStatus();
   syncPracticeNav();
   syncEvalBar();
+  syncMoments();
   syncEst();
 })();
