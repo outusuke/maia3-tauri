@@ -5,6 +5,7 @@ function puzzleFlip() { return (sideToMove(puzzleFen) === "black") !== puzzleFli
 let puzzleIndex = 0;
 let puzzleHomeIndex = 0;
 let puzzleSolved = 0;
+let puzzleMisses = 0;
 let puzzleLocked = false;
 let puzzleFen = null;
 let puzzleSelected = null;
@@ -121,6 +122,7 @@ function loadPuzzle(browsing = false) {
   puzzleSelected = null;
   puzzleLegalTargets = [];
   puzzleLocked = false;
+  puzzleMisses = 0;
   puzzleExp = null;
   puzzleMain = null;
   puzzleViewIdx = 0;
@@ -241,7 +243,8 @@ async function attemptPuzzleMove(from, to) {
     handlePuzzleCorrect(puzzle);
   } else {
     az.puzzleFeedback.className = "show wrong";
-    az.puzzleFeedback.textContent = "Not quite — try again.";
+    puzzleMisses += 1;
+    az.puzzleFeedback.textContent = puzzleMisses === 1 ? "Not quite — try again." : `Not quite — try again. (${puzzleMisses} wrong tries)`;
     renderPuzzleBoard(puzzleFlip());
   }
 }
