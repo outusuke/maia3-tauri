@@ -40,7 +40,7 @@ function snapshotSession() {
       viewPly: azViewPly,
       flipped: azFlipped,
       flippedByUser: azFlippedByUser,
-      puzzle: puzzleMode ? { index: puzzleIndex, solved: puzzleSolved } : null,
+      puzzle: puzzleMode ? { index: puzzleIndex, solved: puzzleSolved, outcomes: [...puzzleOutcome].map(([m, o]) => [analysis.indexOf(m), o]) } : null,
     } : null,
   };
 }
@@ -142,6 +142,7 @@ function restoreAnalyze(a) {
     enterPuzzleMode();
     puzzleIndex = Math.min(a.puzzle.index, puzzles.length - 1);
     puzzleSolved = a.puzzle.solved;
+    for (const [i, outcome] of a.puzzle.outcomes || []) if (analysis[i]) puzzleOutcome.set(analysis[i], outcome);
     loadPuzzle();
   }
 }

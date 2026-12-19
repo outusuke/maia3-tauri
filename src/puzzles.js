@@ -6,6 +6,9 @@ let puzzleIndex = 0;
 let puzzleHomeIndex = 0;
 let puzzleSolved = 0;
 let puzzleMisses = 0;
+// per puzzle: "first" (right first try), "retry" (right after wrong tries), "revealed"
+let puzzleOutcome = new Map();
+const puzzleMissed = (p) => ["retry", "revealed"].includes(puzzleOutcome.get(p));
 let puzzleLocked = false;
 let puzzleFen = null;
 let puzzleSelected = null;
@@ -107,6 +110,7 @@ function enterPuzzleMode() {
   hi.status.textContent = "";
   puzzleIndex = 0;
   puzzleSolved = 0;
+  puzzleOutcome = new Map();
   az.puzzlePanel.classList.add("show");
   document.getElementById("analyzeTab").classList.remove("practiceDone");
   document.getElementById("analyzeTab").classList.add("practicing");
@@ -350,7 +354,10 @@ function showPuzzleNext() {
 
 function handlePuzzleCorrect(puzzle) {
   lockPuzzle(puzzle);
-  puzzleSolved += 1;
+  if (!puzzleOutcome.has(puzzle)) {
+    puzzleOutcome.set(puzzle, puzzleMisses === 0 ? "first" : "retry");
+    puzzleSolved += 1;
+  }
   az.puzzleFeedback.className = "show correct";
   fillPuzzleFeedback("Correct!", puzzle);
   setPuzzleProgress(`Puzzle ${puzzleIndex + 1} / ${puzzles.length} — solved ${puzzleSolved}`, (puzzleIndex + 1) / puzzles.length);
@@ -374,6 +381,7 @@ az.puzzleRevealBtn.addEventListener("click", () => {
   if (puzzleLocked) return;
   const puzzle = puzzles[puzzleIndex];
   lockPuzzle(puzzle);
+  if (!puzzleOutcome.has(puzzle)) puzzleOutcome.set(puzzle, "revealed");
   az.puzzleFeedback.className = "show reveal";
   fillPuzzleFeedback(`Answer: ${puzzle.bestMoveSan || "(no line available)"}`, puzzle);
   showPuzzleNext();
@@ -401,6 +409,10 @@ az.puzzleAnalyzeBtn.addEventListener("click", () => {
 });
 az.practiceResumeBtn.addEventListener("click", resumePractice);
 az.puzzleRestartBtn.addEventListener("click", enterPuzzleMode);
+az.puzzleRetryBtn.addEventListener("click", () => {
+  puzzles = puzzles.filter(puzzleMissed);
+  enterPuzzleMode();
+});
 
 // --pp drives the progress bar in style.css
 function setPuzzleProgress(text, fraction) {
@@ -408,11 +420,39 @@ function setPuzzleProgress(text, fraction) {
   az.puzzleProgress.style.setProperty("--pp", String(fraction));
 }
 
+const PUZZLE_RESULT_TEXT = { first: "first try", retry: "after wrong tries", revealed: "revealed" };
+
+function showPuzzleResults() {
+  const list = document.createElement("ul");
+  list.className = "puzzleResults";
+  for (const p of puzzles) {
+    const outcome = puzzleOutcome.get(p);
+    if (!outcome) continue;
+    const num = Math.floor(analysis.indexOf(p) / 2) + 1;
+    const row = document.createElement("li");
+    row.className = outcome;
+    const move = document.createElement("span");
+    move.textContent = `${sideToMove(p.fenBefore) === "white" ? `${num}.` : `${num}...`} ${p.san}`;
+    const result = document.createElement("span");
+    result.textContent = PUZZLE_RESULT_TEXT[outcome];
+    row.append(move, result);
+    list.appendChild(row);
+  }
+  az.puzzleFeedback.textContent = "";
+  az.puzzleFeedback.className = list.children.length ? "show reveal" : "";
+  az.puzzleFeedback.appendChild(list);
+}
+
 function finishPuzzles() {
   az.puzzleActiveActions.style.display = "none";
   az.puzzleDoneActions.style.display = "flex";
-  setPuzzleProgress(`Done! Solved ${puzzleSolved} / ${puzzles.length}.`, 1);
+  const first = puzzles.filter((p) => puzzleOutcome.get(p) === "first").length;
+  const missed = puzzles.filter(puzzleMissed).length;
+  setPuzzleProgress(`Done! Solved ${puzzleSolved} / ${puzzles.length}, ${first} on the first try.`, 1);
   az.puzzlePrompt.textContent = "";
+  showPuzzleResults();
+  az.puzzleRetryBtn.style.display = missed ? "" : "none";
+  az.puzzleRetryBtn.textContent = `Retry ${missed} missed`;
   document.getElementById("analyzeTab").classList.add("practiceDone");
   az.flaggedPanel.classList.remove("listCollapsed");
 }

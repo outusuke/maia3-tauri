@@ -44,6 +44,7 @@ const az = {
   puzzleExitBtn: document.getElementById("puzzleExitBtn"),
   puzzleExitBtn2: document.getElementById("puzzleExitBtn2"),
   puzzleRestartBtn: document.getElementById("puzzleRestartBtn"),
+  puzzleRetryBtn: document.getElementById("puzzleRetryBtn"),
   puzzleNextBtn: document.getElementById("puzzleNextBtn"),
   puzzleAnalyzeBtn: document.getElementById("puzzleAnalyzeBtn"),
   practiceResumeBar: document.getElementById("practiceResumeBar"),

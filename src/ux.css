@@ -256,6 +256,11 @@ body.noGame .sheetClose { display: none; }
   display: none; position: absolute; top: 0; bottom: 0; left: -22px; width: 12px; border-radius: 8px;
   background: #0b0b0a; overflow: hidden;
 }
+.puzzleResults { list-style: none; margin: 0; padding: 0; }
+.puzzleResults li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+.puzzleResults .retry { color: var(--muted); }
+.puzzleResults .revealed { color: var(--danger); }
+
 .momentNav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 10px; }
 .momentNav[hidden] { display: none; }
 .momentNav .hint { margin: 0; }
