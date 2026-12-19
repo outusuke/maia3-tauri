@@ -181,6 +181,77 @@
   $("resultNew").addEventListener("click", () => { hideResult(); sheet.classList.remove("collapsed"); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !resultCard.hidden) hideResult(); });
 
+  // ---------- move sounds, synthesized so the app stays offline and asset-free ----------
+  const SOUND_KEY = "maia3.sound";
+  const soundPref = $("pref-sound");
+  try { soundPref.checked = localStorage.getItem(SOUND_KEY) !== "0"; } catch {}
+  let audioCtx = null, master = null, lastPlies = 0;
+
+  function audio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      master = audioCtx.createGain();
+      master.gain.value = 0.5;
+      master.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function thud(ac, t, freq, gain, dur) {
+    const len = Math.floor(ac.sampleRate * dur);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const band = ac.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = freq;
+    band.Q.value = 1.2;
+    const level = ac.createGain();
+    level.gain.value = gain;
+    src.connect(band);
+    band.connect(level);
+    level.connect(master);
+    src.start(t);
+  }
+  function chime(ac, t, freq, dur, gain) {
+    const osc = ac.createOscillator(), level = ac.createGain();
+    osc.frequency.value = freq;
+    level.gain.setValueAtTime(0.0001, t);
+    level.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+    level.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(level);
+    level.connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+  const SOUNDS = {
+    move: (ac, t) => thud(ac, t, 900, 0.8, 0.07),
+    capture: (ac, t) => { thud(ac, t, 600, 1.2, 0.11); thud(ac, t + 0.03, 1500, 0.5, 0.05); },
+    castle: (ac, t) => { thud(ac, t, 900, 0.8, 0.07); thud(ac, t + 0.12, 700, 0.9, 0.08); },
+    check: (ac, t) => { thud(ac, t, 900, 0.8, 0.07); chime(ac, t + 0.05, 880, 0.25, 0.15); },
+    end: (ac, t) => [523.25, 659.25, 783.99].forEach((f, i) => chime(ac, t + i * 0.12, f, 0.5, 0.15)),
+  };
+  function playSound(name, delay = 0) {
+    if (!soundPref.checked) return;
+    try {
+      const ac = audio();
+      if (ac) SOUNDS[name](ac, ac.currentTime + delay);
+    } catch {}
+  }
+  function soundFor(san) {
+    if (san.includes("O-O")) return "castle";
+    if (san.endsWith("+")) return "check";
+    return san.includes("x") ? "capture" : "move";
+  }
+  soundPref.addEventListener("change", () => {
+    try { localStorage.setItem(SOUND_KEY, soundPref.checked ? "1" : "0"); } catch {}
+    playSound("move");
+  });
+
   // ---------- keep the Play screen in sync ----------
   function syncPlayUX() {
     const hasGame = gameStarted || posHistory.length > 1;
@@ -194,12 +265,16 @@
     syncSheetSummary();
     syncOpp();
 
+    const plies = (state.sanHistory || []).length;
+    if (sessionIsReady() && plies === lastPlies + 1) playSound(soundFor(state.sanHistory[plies - 1]));
+    lastPlies = plies;
+
     const over = isGameOver();
     if (!sessionIsReady()) {          // restoring a saved game: don't pop the result card
       wasOver = over;
       hideResult();
     } else {
-      if (over && !wasOver) showResult();
+      if (over && !wasOver) { showResult(); playSound("end", 0.3); }
       if (!over || !isLive()) hideResult();
       wasOver = over;
     }
