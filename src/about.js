@@ -64,7 +64,15 @@ aboutOverlay.addEventListener("click", (e) => { if (e.target === aboutOverlay) c
 document.addEventListener("keydown", (e) => {
   if (!aboutOverlay.classList.contains("show")) return;
   if (e.key === "Escape") closeAbout();
-  if (e.key !== "Tab") e.stopPropagation();
+  if (e.key === "Tab") {
+    const items = [...aboutOverlay.querySelectorAll("a[href], button, input, select, textarea")]
+      .filter((el) => !el.disabled && el.offsetParent !== null);
+    const first = items[0], last = items[items.length - 1];
+    if (first && e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (first && !e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  } else {
+    e.stopPropagation();
+  }
 }, true);
 
 aboutCopy.addEventListener("click", async () => {
