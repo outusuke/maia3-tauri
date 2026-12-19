@@ -468,7 +468,13 @@ document.addEventListener("keydown", (e) => {
       renderAnalyzeBoard();
     } else if (puzzleMode) {
       e.preventDefault();
-      leavePuzzleAtMistake();
+      if (puzzleSelected) {
+        puzzleSelected = null;
+        puzzleLegalTargets = [];
+        renderPuzzleBoard(puzzleFlip());
+      } else {
+        leavePuzzleAtMistake();
+      }
     }
     return;
   }
