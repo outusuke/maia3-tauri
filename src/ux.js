@@ -397,7 +397,8 @@
 
   const evalBar = $("evalBar"), evalFill = $("evalBarFill"), evalNum = $("evalBarNum");
   function syncEvalBar() {
-    evalBar.hidden = !analysis || analysis.length === 0;
+    // the bar follows the reviewed move, so during practice it would show an unrelated eval
+    evalBar.hidden = puzzleMode || !analysis || analysis.length === 0;
     if (evalBar.hidden) return;
     const ply = Math.min(azViewPly, analysis.length);
     const [rawCp, rawMate] = ply === 0
@@ -409,7 +410,8 @@
     evalFill.style.height = `${evalWinPct(cp)}%`;
     evalBar.classList.toggle("flipped", azFlipped);
   }
-  ["renderAnalyzeBoard", "renderAccuracy", "loadAnalysisGame"].forEach((n) => wrap(n, { after: syncEvalBar }));
+  ["renderAnalyzeBoard", "renderAccuracy", "loadAnalysisGame", "enterPuzzleMode", "exitPuzzleMode", "resumePractice"]
+    .forEach((n) => wrap(n, { after: syncEvalBar }));
 
   // Review choices live in Settings now, so they are remembered across launches
   const REVIEW_PREFS_KEY = "maia3.reviewPrefs";
