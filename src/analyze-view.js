@@ -724,7 +724,7 @@ az.analyzeBtn.addEventListener("click", async () => {
       const done = await invoke("analysis_progress");
       if (!analyzingGame || done === 0) return;
       const left = done >= 3 ? ` · about ${fmtSecs((((Date.now() - startedAt) / done) * (total - done)) / 1000)} left` : "";
-      az.analyzeStatus.textContent = `Analyzing… ${done} / ${total} moves${left}`;
+      az.analyzeStatus.textContent = `Analyzing… move ${Math.ceil(done / 2)} of ${Math.ceil(total / 2)}${left}`;
     } catch {}
   }, 500);
   try {
@@ -737,7 +737,7 @@ az.analyzeBtn.addEventListener("click", async () => {
     });
     analysisDepth = analysisDepthUsed;
     cacheAnalysis(loadedGame, analysis, analysisDepthUsed);
-    az.analyzeStatus.textContent = `Analyzed ${analysis.length} moves.`;
+    az.analyzeStatus.textContent = `Analyzed ${Math.ceil(analysis.length / 2)} moves.`;
     renderAnalyzeMoveList();
     renderFlaggedList();
     renderAccuracy();

@@ -38,7 +38,7 @@ function applyCachedAnalysis(game) {
   analysis = hit.analysis;
   analysisDepth = hit.depth;
   if (hit.depth >= Number(az.depthSelect.min) && hit.depth <= Number(az.depthSelect.max)) az.depthSelect.value = String(hit.depth);
-  az.analyzeStatus.textContent = `Analyzed ${analysis.length} moves (saved from last time).`;
+  az.analyzeStatus.textContent = `Analyzed ${Math.ceil(analysis.length / 2)} moves (saved from last time).`;
   renderAnalyzeMoveList();
   renderFlaggedList();
   renderAccuracy();

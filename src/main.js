@@ -127,7 +127,7 @@ function restoreAnalyze(a) {
   if (a.analysis) {
     analysis = a.analysis;
     analysisDepth = a.depth;
-    az.analyzeStatus.textContent = `Analyzed ${analysis.length} moves.`;
+    az.analyzeStatus.textContent = `Analyzed ${Math.ceil(analysis.length / 2)} moves.`;
     renderAnalyzeMoveList();
     renderFlaggedList();
     renderAccuracy();

@@ -464,9 +464,9 @@
     if (!plies) return;
     const cap = analyzeOpts.capSecs, depth = az.depthSelect.value;
     if (cap) {
-      const mins = Math.max(1, Math.ceil((plies * 2 * cap) / 60));
+      const mins = Math.max(1, Math.ceil(((plies + 1) * cap) / 60));
       est.className = "est";
-      est.innerHTML = `Worst case: <b>≤ ${mins} min</b> (${plies} moves × 2 searches × ${cap}s cap). Usually much faster, since a search stops early once it reaches depth ${depth}.`;
+      est.innerHTML = `Worst case: <b>≤ ${mins} min</b> (${plies} positions × ${cap}s cap). Usually much faster, since a search stops early once it reaches depth ${depth}.`;
     } else {
       est.className = "est warn";
       est.innerHTML = `<b>No upper limit.</b> Depth ${depth} with no time cap can take a very long time on older CPUs.`;
