@@ -185,6 +185,12 @@
           <button class="small" id="practiceResumeBtn">Back to practice</button>
         </div>
 
+        <div class="gameBar" id="gameBar" hidden>
+          <span class="gameBarTitle" id="gameBarTitle"></span>
+          <button type="button" class="small" id="gameBarLoad">Load another</button>
+          <button type="button" class="small" id="gameBarCopy" title="Copy this game as a PGN, with Stockfish's evals and grades once it is analyzed">Copy PGN</button>
+        </div>
+
         <div class="importHead" id="importHead">
           <h2>Review a game</h2>
           <p>Stockfish grades every move and finds your mistakes.</p>
@@ -263,8 +269,6 @@
           <div id="flaggedList"></div>
           <button id="practiceBtn" class="primary" style="display:none;">Practice my mistakes →</button>
         </div>
-        <button type="button" class="linkBtn" id="copyAnnotatedBtn">Copy annotated PGN</button>
-        <button type="button" class="linkBtn" id="importAnotherBtn">Import another PGN</button>
 
         <div class="panel paneMoves movesPanel" id="moveListPanel" style="display:none;">
           <div class="moveBar">

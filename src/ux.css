@@ -251,9 +251,10 @@ body.noGame .sheetClose { display: none; }
 .pill.grade-blunder { background: rgba(232, 106, 94, .16); }
 .pill.grade-mistake { background: rgba(240, 168, 96, .16); }
 .flaggedItem .head { align-items: center; justify-content: flex-start; gap: 6px; }
-#importAnotherBtn, #copyAnnotatedBtn { display: none; order: 11; text-align: center; }
-#analyzeTab.analyzed #copyAnnotatedBtn { display: block; }
-#analyzeTab.hasGame #importAnotherBtn { display: block; }
+.gameBar { display: flex; align-items: center; gap: 8px; order: -2; }
+.gameBar[hidden], #analyzeTab.practicing .gameBar { display: none; }
+.gameBarTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--muted); }
+#analyzeTab.hasGame #loadPanel.collapsed, #analyzeTab.hasGame #recentPanel.collapsed { display: none; }
 
 .evalBar {
   display: none; position: absolute; top: 0; bottom: 0; left: -22px; width: 12px; border-radius: 8px;

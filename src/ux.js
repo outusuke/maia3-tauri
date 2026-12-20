@@ -318,6 +318,12 @@
   // ---------- Review: stepper, empty state, one-click flow ----------
   const steps = [...document.querySelectorAll("#reviewSteps li")];
   const reviewEmpty = $("reviewEmpty");
+  const gameBar = $("gameBar"), gameBarTitle = $("gameBarTitle");
+  function gameTitle(g) {
+    const name = (k) => ((g.headers || []).find(([key]) => key === k) || [])[1];
+    const players = name("White") && name("Black") ? `${name("White")} vs ${name("Black")}` : "Game";
+    return `${players} · ${Math.ceil(g.sans.length / 2)} moves`;
+  }
   function syncReview() {
     const loaded = !!loadedGame;
     const analyzed = !!analysis;
@@ -327,6 +333,8 @@
       li.classList.toggle("current", i + 1 === cur);
     });
     reviewEmpty.hidden = loaded;
+    gameBar.hidden = !loaded;
+    if (loaded) gameBarTitle.title = gameBarTitle.textContent = gameTitle(loadedGame);
     az.tab.classList.toggle("analyzed", analyzed);
   }
   $("reviewPlayBtn").addEventListener("click", () => switchTab("play"));
@@ -419,7 +427,7 @@
     az.loadPanel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   $("import-link").addEventListener("click", () => { switchTab("analyze"); showLoader(); });
-  $("importAnotherBtn").addEventListener("click", showLoader);
+  $("gameBarLoad").addEventListener("click", showLoader);
 
   const drop = $("pgnDrop"), fileIn = $("pgnFile");
   async function readPgnFile(file) {
@@ -566,12 +574,12 @@
     });
     return `${tags.join("\n")}${tags.length ? "\n\n" : ""}${out.join(" ")} ${result}`;
   }
-  $("copyAnnotatedBtn").addEventListener("click", async (e) => {
+  $("gameBarCopy").addEventListener("click", async (e) => {
     const btn = e.currentTarget, pgn = annotatedPgn();
     try {
       await clip.write(pgn);
       btn.textContent = "Copied!";
-      setTimeout(() => { btn.textContent = "Copy annotated PGN"; }, 1200);
+      setTimeout(() => { btn.textContent = "Copy PGN"; }, 1200);
     } catch {
       window.prompt("Copy PGN:", pgn);
     }
