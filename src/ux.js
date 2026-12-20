@@ -338,6 +338,7 @@
     });
     reviewEmpty.hidden = loaded;
     gameBar.hidden = !loaded;
+    if (loaded) $("gameBarSide").appendChild(az.sideSelect.closest(".setRow"));
     if (loaded) gameBarTitle.title = gameBarTitle.textContent = gameTitle(loadedGame);
     az.tab.classList.toggle("analyzed", analyzed);
   }
