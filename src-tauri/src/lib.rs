@@ -43,6 +43,7 @@ struct AppState {
     stockfish_last_used: Mutex<Instant>,
     analysis_cancel: Arc<AtomicBool>,
     analysis_done: AtomicUsize,
+    analysis_cache: Mutex<analysis::SearchCache>,
     insights: Mutex<Option<Engine>>,
     insights_model: Mutex<Option<String>>,
     insights_last_used: Mutex<Instant>,
@@ -623,8 +624,9 @@ fn analyze_moves(
     state.analysis_done.store(0, Ordering::Relaxed);
     let result = with_stockfish(&app, state.inner(), |eng| {
         eng.new_game()?;
+        let mut cache = state.analysis_cache.lock().map_err(|_| "analysis cache unavailable".to_string())?;
         eng.set_cancel(Some(state.analysis_cancel.clone()));
-        let result = analysis::analyze_game(eng, &parsed, start_board, &config, &state.analysis_done);
+        let result = analysis::analyze_game(eng, &parsed, start_board, &config, &state.analysis_done, &mut cache);
         eng.set_cancel(None);
         result
     });
@@ -739,6 +741,7 @@ pub fn run() {
             stockfish_last_used: Mutex::new(Instant::now()),
             analysis_cancel: Arc::new(AtomicBool::new(false)),
             analysis_done: AtomicUsize::new(0),
+            analysis_cache: Mutex::new(Default::default()),
             insights: Mutex::new(None),
             insights_model: Mutex::new(None),
             insights_last_used: Mutex::new(Instant::now()),

@@ -5,6 +5,7 @@ use crate::pgn::ParsedGame;
 use crate::sacrifice::is_sacrifice;
 use chess::{Board, ChessMove, Color, MoveGen, Piece, Square};
 use serde::Serialize;
+use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
@@ -161,6 +162,26 @@ fn is_obvious_capture(board: &Board, mv: ChessMove, board_after: &Board) -> bool
     !can_retake || piece_value(victim) >= piece_value(mover)
 }
 
+/// Finished searches kept between runs, so a cancelled or repeated analysis skips positions it already searched.
+pub type SearchCache = HashMap<String, Vec<PvLine>>;
+const MAX_CACHED_SEARCHES: usize = 6000;
+
+fn search(
+    engine: &mut Engine,
+    cache: &mut SearchCache,
+    fen: &str,
+    config: &AnalysisConfig,
+) -> Result<Vec<PvLine>, String> {
+    let position = fen.split(' ').take(4).collect::<Vec<_>>().join(" ");
+    let key = format!("{position}|{}|{}|{}", config.depth, config.multipv, config.move_timeout.as_secs());
+    if let Some(lines) = cache.get(&key) {
+        return Ok(lines.clone());
+    }
+    let lines = engine.analyze(fen, config.depth, config.multipv, config.move_timeout)?;
+    cache.insert(key, lines.clone());
+    Ok(lines)
+}
+
 /// Reuses the top-line search for the played move's eval when it matches; otherwise searches the position after it,
 /// and that search doubles as the next move's before-position search.
 pub fn analyze_game(
@@ -169,7 +190,11 @@ pub fn analyze_game(
     start_board: Board,
     config: &AnalysisConfig,
     done: &AtomicUsize,
+    cache: &mut SearchCache,
 ) -> Result<Vec<MoveAnalysis>, String> {
+    if cache.len() >= MAX_CACHED_SEARCHES {
+        cache.clear();
+    }
     let mut board = start_board;
     let mut out: Vec<MoveAnalysis> = Vec::with_capacity(parsed.ucis.len());
     let mut capture_squares: Vec<Option<Square>> = Vec::new();
@@ -181,7 +206,7 @@ pub fn analyze_game(
 
         let lines = match carried.take() {
             Some(lines) => lines,
-            None => engine.analyze(&fen_before, config.depth, config.multipv, config.move_timeout)?,
+            None => search(engine, cache, &fen_before, config)?,
         };
         let best = lines
             .iter()
@@ -210,7 +235,7 @@ pub fn analyze_game(
             (best_effective, to_eval(best.score_cp, best.mate, 1), Vec::new())
         } else {
             let after_fen = format!("{board_after}");
-            let after_lines = engine.analyze(&after_fen, config.depth, config.multipv, config.move_timeout)?;
+            let after_lines = search(engine, cache, &after_fen, config)?;
             let after_best = after_lines
                 .iter()
                 .find(|l| l.multipv == 1)
