@@ -502,7 +502,11 @@
     .forEach((n) => wrap(n, { after: syncEvalBar }));
 
   const momentNav = $("momentNav"), momentPrev = $("momentPrev"), momentNext = $("momentNext"), momentPos = $("momentPos");
-  const keyPlies = () => (analysis || []).flatMap((m, i) => (m.grade === "mistake" || m.grade === "blunder" || m.missedChance ? [i + 1] : []));
+  const keyPlies = () => (analysis || []).flatMap((m, i) => {
+    const want = az.sideSelect.value;
+    const flagged = m.grade === "mistake" || m.grade === "blunder" || m.missedChance;
+    return flagged && (want === "both" || sideToMove(m.fenBefore) === want) ? [i + 1] : [];
+  });
   function syncMoments() {
     const plies = keyPlies();
     momentNav.hidden = plies.length === 0;

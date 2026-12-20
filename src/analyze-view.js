@@ -805,7 +805,7 @@ function renderAnalyzeMoveList() {
 az.sideSelect.addEventListener("change", () => {
   orientAnalyzeBoardForSide();
   azFlippedByUser = az.sideSelect.value !== "both";
-  if (analysis) { renderAnalyzeMoveList(); renderAccuracy(); renderReviewHints(); refreshPlayedLabels(); }
+  if (analysis) { renderAnalyzeMoveList(); renderAccuracy(); renderFlaggedList(); refreshPlayedLabels(); }
   if (!puzzleMode) renderAnalyzeBoard();
 });
 
@@ -940,9 +940,11 @@ function renderReviewHints() {
 function renderFlaggedList() {
   az.flaggedList.innerHTML = "";
   renderReviewHints();
+  const want = az.sideSelect.value;
   const flagged = analysis
     .map((m, i) => ({ m, i }))
-    .filter(({ m }) => m.grade === "mistake" || m.grade === "blunder" || m.missedChance)
+    .filter(({ m }) => (m.grade === "mistake" || m.grade === "blunder" || m.missedChance)
+      && (want === "both" || sideToMove(m.fenBefore) === want))
     .sort((a, b) => (b.m.lossWc || 0) - (a.m.lossWc || 0));
   // folded by default; the practice button below it stays visible
   az.flaggedPanel.classList.add("listCollapsed");
@@ -951,9 +953,8 @@ function renderFlaggedList() {
     : flagged.length ? `(${flagged.length})` : "";
 
   if (flagged.length === 0) {
-    az.flaggedList.innerHTML = '<div class="emptyHint">No mistakes or blunders flagged — nice game!</div>';
-    az.practiceBtn.style.display = "none";
-    az.practiceSideRow.style.display = "none";
+    az.flaggedList.innerHTML = `<div class="emptyHint">No mistakes or blunders flagged${want === "both" ? "" : ` for ${want}`} — nice game!</div>`;
+    updatePracticeControls();
     return;
   }
 
