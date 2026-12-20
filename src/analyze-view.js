@@ -682,6 +682,7 @@ az.loadBtn.addEventListener("click", async () => {
       myColor: sideFromHeaders(parsed.headers), headers: parsed.headers,
       clocks: parseClocks(text, parsed.sans.length), timeControl: parseTimeControl(parsed.headers),
     });
+    saveImportedGame(text, parsed);
   } catch (err) {
     az.loadError.textContent = String(err);
   }

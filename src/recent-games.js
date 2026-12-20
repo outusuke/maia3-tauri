@@ -63,6 +63,21 @@ function saveRecentGame() {
   renderRecentGames();
 }
 
+function saveImportedGame(pgn, parsed) {
+  const key = analysisKey(parsed.startFen, parsed.sans);
+  const games = readRecentGames();
+  if (games.some((g) => g.key === key)) return;
+  const header = (name) => (parsed.headers.find(([k]) => k === name) || [])[1];
+  const result = header("Result");
+  games.unshift({
+    t: Date.now(), pgn, color: sideFromHeaders(parsed.headers), imported: true,
+    title: `${header("White") || "White"} vs ${header("Black") || "Black"}${result && result !== "*" ? ` · ${result}` : ""}`,
+    elo: "", result, plies: parsed.sans.length, key,
+  });
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(games.slice(0, RECENT_MAX))); } catch {}
+  renderRecentGames();
+}
+
 function recentTitle(g) {
   if (g.selfPlay) return g.result === "1-0" ? "Maia vs Maia · White won" : g.result === "0-1" ? "Maia vs Maia · Black won" : "Maia vs Maia · Draw";
   const side = g.color === "black" ? "Black" : "White";
@@ -83,11 +98,11 @@ function renderRecentGames() {
     btn.className = "recentItem";
     const title = document.createElement("span");
     title.className = "recentTitle";
-    title.textContent = recentTitle(g);
+    title.textContent = g.title || recentTitle(g);
     const meta = document.createElement("span");
     meta.className = "recentMeta";
     const when = new Date(g.t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    meta.textContent = `${Math.ceil(g.plies / 2)} moves · ${g.elo} Elo · ${when}${analyzed.has(g.key) ? " · analyzed" : ""}`;
+    meta.textContent = `${Math.ceil(g.plies / 2)} moves${g.elo ? ` · ${g.elo} Elo` : ""} · ${when}${analyzed.has(g.key) ? " · analyzed" : ""}`;
     btn.append(title, meta);
     btn.addEventListener("click", () => loadRecentGame(g));
     recentList.appendChild(btn);
@@ -97,7 +112,7 @@ function renderRecentGames() {
 async function loadRecentGame(g) {
   try {
     const parsed = await invoke("parse_pgn", { pgnText: g.pgn });
-    loadAnalysisGame({ startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis, myColor: g.color, elo: g.elo,
+    loadAnalysisGame({ startFen: parsed.startFen, sans: parsed.sans, fens: parsed.fens, ucis: parsed.ucis, myColor: g.color, elo: g.elo, headers: parsed.headers,
       clocks: parseClocks(g.pgn, parsed.sans.length), timeControl: parseTimeControl(parsed.headers),
     });
     az.pgnInput.value = g.pgn;
