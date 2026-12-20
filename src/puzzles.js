@@ -6,6 +6,7 @@ let puzzleIndex = 0;
 let puzzleHomeIndex = 0;
 let puzzleSolved = 0;
 let puzzleMisses = 0;
+let puzzleHinted = false;
 // per puzzle: "first" (right first try), "retry" (right after wrong tries), "revealed"
 let puzzleOutcome = new Map();
 const puzzleMissed = (p) => ["retry", "revealed"].includes(puzzleOutcome.get(p));
@@ -127,12 +128,15 @@ function loadPuzzle(browsing = false) {
   puzzleLegalTargets = [];
   puzzleLocked = false;
   puzzleMisses = 0;
+  puzzleHinted = false;
   puzzleExp = null;
   puzzleMain = null;
   puzzleViewIdx = 0;
   az.puzzleFeedback.className = "";
   az.puzzleFeedback.textContent = "";
   az.puzzleRevealBtn.style.display = "";
+  az.puzzleHintBtn.style.display = "";
+  az.puzzleHintBtn.disabled = false;
   az.puzzleNextBtn.style.display = "none";
   az.puzzleAnalyzeBtn.style.display = "none";
   az.puzzleActiveActions.style.display = "flex";
@@ -156,6 +160,10 @@ function renderPuzzleBoard(flip) {
     if (idx === 0 && hi.enable.checked && hi.arrows.checked) {
       arrows = hiArrowsFrom(hiData.get(`moves:${analysis.indexOf(puzzle)}:${hiRating()}`)).concat(arrows);
     }
+  }
+  if (puzzleHinted && !puzzleLocked && puzzle && puzzle.bestMoveUci) {
+    const sq = uciToSquares(puzzle.bestMoveUci);
+    if (sq) arrows.push({ from: sq[0], to: sq[0], brush: "green" });
   }
   for (const a of engineArrow(fen)) {
     if (!arrows.some((x) => x.from === a.from && x.to === a.to)) arrows.push(a);
@@ -347,6 +355,7 @@ async function puzzleShowHuman(puzzle) {
 
 function showPuzzleNext() {
   az.puzzleRevealBtn.style.display = "none";
+  az.puzzleHintBtn.style.display = "none";
   az.puzzleNextBtn.style.display = "";
   az.puzzleAnalyzeBtn.style.display = "";
   az.puzzleNextBtn.textContent = puzzleIndex + 1 < puzzles.length ? "Next puzzle →" : "Finish";
@@ -355,7 +364,7 @@ function showPuzzleNext() {
 function handlePuzzleCorrect(puzzle) {
   lockPuzzle(puzzle);
   if (!puzzleOutcome.has(puzzle)) {
-    puzzleOutcome.set(puzzle, puzzleMisses === 0 ? "first" : "retry");
+    puzzleOutcome.set(puzzle, puzzleMisses === 0 && !puzzleHinted ? "first" : "retry");
     puzzleSolved += 1;
   }
   az.puzzleFeedback.className = "show correct";
@@ -375,6 +384,15 @@ az.puzzleNextBtn.addEventListener("click", () => {
   } else {
     finishPuzzles();
   }
+});
+
+az.puzzleHintBtn.addEventListener("click", () => {
+  if (puzzleLocked) return;
+  puzzleHinted = true;
+  az.puzzleHintBtn.disabled = true;
+  az.puzzleFeedback.className = "show reveal";
+  az.puzzleFeedback.textContent = "Hint: move the piece on the circled square.";
+  renderPuzzleBoard(puzzleFlip());
 });
 
 az.puzzleRevealBtn.addEventListener("click", () => {
@@ -420,7 +438,7 @@ function setPuzzleProgress(text, fraction) {
   az.puzzleProgress.style.setProperty("--pp", String(fraction));
 }
 
-const PUZZLE_RESULT_TEXT = { first: "first try", retry: "after wrong tries", revealed: "revealed" };
+const PUZZLE_RESULT_TEXT = { first: "first try", retry: "needed help", revealed: "revealed" };
 
 function showPuzzleResults() {
   const list = document.createElement("ul");

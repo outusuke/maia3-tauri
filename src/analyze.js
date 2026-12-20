@@ -39,6 +39,7 @@ const az = {
   puzzleFeedback: document.getElementById("puzzleFeedbackV2"),
   puzzleActiveActions: document.getElementById("puzzleActiveActions"),
   puzzleDoneActions: document.getElementById("puzzleDoneActions"),
+  puzzleHintBtn: document.getElementById("puzzleHintBtn"),
   puzzleRevealBtn: document.getElementById("puzzleRevealBtn"),
   puzzleBackBtn: document.getElementById("puzzleBackBtn"),
   puzzleExitBtn: document.getElementById("puzzleExitBtn"),
