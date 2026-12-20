@@ -321,7 +321,11 @@
   const gameBar = $("gameBar"), gameBarTitle = $("gameBarTitle");
   function gameTitle(g) {
     const name = (k) => ((g.headers || []).find(([key]) => key === k) || [])[1];
-    const players = name("White") && name("Black") ? `${name("White")} vs ${name("Black")}` : "Game";
+    const maia = g.elo ? `Maia ${g.elo}` : "Maia";
+    const players = name("White") && name("Black") ? `${name("White")} vs ${name("Black")}`
+      : g.myColor === "both" ? "Maia vs Maia"
+      : g.myColor === "white" ? `You vs ${maia}`
+      : g.myColor === "black" ? `${maia} vs You` : "Game";
     return `${players} · ${Math.ceil(g.sans.length / 2)} moves`;
   }
   function syncReview() {
