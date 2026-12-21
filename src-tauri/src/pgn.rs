@@ -14,16 +14,29 @@ pub struct ParsedGame {
     /// FEN after each ply, so the frontend can browse a loaded game before any engine pass.
     pub fens: Vec<String>,
     pub result: Option<String>,
+    /// Games after the first one in the pasted text, which are not loaded.
+    pub extra_games: usize,
 }
 
 pub fn parse_pgn(pgn: &str) -> Result<ParsedGame, String> {
     let mut headers = Vec::new();
     let mut start_fen_header = None;
     let mut movetext = String::new();
+    let mut extra_games = 0;
+    let mut first_game_done = false;
+    let mut in_movetext = false;
 
     for line in pgn.lines() {
         let line = line.trim();
         if line.starts_with('[') && line.ends_with(']') {
+            if in_movetext {
+                first_game_done = true;
+                extra_games += 1;
+                in_movetext = false;
+            }
+            if first_game_done {
+                continue;
+            }
             if let Some((key, value)) = parse_header(line) {
                 if key.eq_ignore_ascii_case("FEN") {
                     start_fen_header = Some(value.clone());
@@ -31,8 +44,11 @@ pub fn parse_pgn(pgn: &str) -> Result<ParsedGame, String> {
                 headers.push((key, value));
             }
         } else if !line.is_empty() {
-            movetext.push_str(line);
-            movetext.push(' ');
+            in_movetext = true;
+            if !first_game_done {
+                movetext.push_str(line);
+                movetext.push(' ');
+            }
         }
     }
 
@@ -53,7 +69,7 @@ pub fn parse_pgn(pgn: &str) -> Result<ParsedGame, String> {
     for tok in tokens {
         if is_result_token(&tok) {
             result = Some(tok);
-            continue;
+            break;
         }
         let clean = strip_annotation_glyphs(&tok);
         if clean.is_empty() {
@@ -80,6 +96,7 @@ pub fn parse_pgn(pgn: &str) -> Result<ParsedGame, String> {
         ucis,
         fens,
         result,
+        extra_games,
     })
 }
 
@@ -117,6 +134,7 @@ pub fn parse_sans(sans_in: &[String], start_fen: Option<&str>) -> Result<ParsedG
         ucis,
         fens,
         result: None,
+        extra_games: 0,
     })
 }
 
@@ -210,6 +228,19 @@ mod tests {
         let err = parse_pgn("1. e4 e5 2. Nf6").unwrap_err();
         assert!(err.contains("'Nf6'") && err.contains("'e5'"), "{err}");
         assert!(!err.contains('/'), "{err}");
+    }
+
+    #[test]
+    fn only_the_first_game_of_a_multi_game_file_is_loaded() {
+        let two = "[Event \"A\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 Nc6 1-0\n\n[Event \"B\"]\n[Result \"0-1\"]\n\n1. d4 d5 2. c4 e6 0-1\n";
+        let game = parse_pgn(two).unwrap();
+        assert_eq!(game.sans, vec!["e4", "e5", "Nf3", "Nc6"]);
+        assert_eq!(game.extra_games, 1);
+        assert_eq!(game.result.as_deref(), Some("1-0"));
+        assert!(game.headers.iter().all(|(_, v)| v != "B"));
+        let three = format!("{two}\n[Event \"C\"]\n\n1. c4 *\n");
+        assert_eq!(parse_pgn(&three).unwrap().extra_games, 2);
+        assert_eq!(parse_pgn("1. e4 e5 *").unwrap().extra_games, 0);
     }
 
     #[test]

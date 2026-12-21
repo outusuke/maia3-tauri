@@ -65,6 +65,7 @@ function saveRecentGame() {
 }
 
 function saveImportedGame(pgn, parsed) {
+  if (parsed.extraGames) return;
   const key = analysisKey(parsed.startFen, parsed.sans);
   const games = readRecentGames();
   if (games.some((g) => g.key === key)) return;

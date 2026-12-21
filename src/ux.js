@@ -326,7 +326,8 @@
       : g.myColor === "both" ? "Maia vs Maia"
       : g.myColor === "white" ? `You vs ${maia}`
       : g.myColor === "black" ? `${maia} vs You` : "Game";
-    return `${players} · ${Math.ceil(g.sans.length / 2)} moves`;
+    const n = Math.ceil(g.sans.length / 2);
+    return `${players} · ${n} move${n === 1 ? "" : "s"}${g.extraGames ? ` · first of ${g.extraGames + 1} games` : ""}`;
   }
   function syncReview() {
     const loaded = !!loadedGame;
