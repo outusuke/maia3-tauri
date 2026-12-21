@@ -59,8 +59,10 @@ pub fn parse_pgn(pgn: &str) -> Result<ParsedGame, String> {
         if clean.is_empty() {
             continue;
         }
-        let mv = san_to_move(&board, &clean)
-            .map_err(|e| format!("could not parse move '{tok}' (position {}): {e}", board))?;
+        let mv = san_to_move(&board, &clean).map_err(|_| match sans.last() {
+            Some(prev) => format!("Can't play '{tok}' after '{prev}': it isn't a legal move there."),
+            None => format!("Can't read '{tok}' as a first move. Is this a PGN?"),
+        })?;
         ucis.push(mv.to_string());
         sans.push(clean);
         board = board.make_move_new(mv);
@@ -201,5 +203,18 @@ mod tests {
         let fen = "rnbk3r/ppp2ppp/5n2/4p3/1b2P3/2N1B3/PPP2PPP/R3KBNR w KQ - 0 1";
         let game = parse_sans(&["O-O-O+".to_string()], Some(fen)).unwrap();
         assert_eq!(game.ucis, vec!["e1c1"]);
+    }
+
+    #[test]
+    fn illegal_move_error_names_both_moves_and_no_fen() {
+        let err = parse_pgn("1. e4 e5 2. Nf6").unwrap_err();
+        assert!(err.contains("'Nf6'") && err.contains("'e5'"), "{err}");
+        assert!(!err.contains('/'), "{err}");
+    }
+
+    #[test]
+    fn first_move_error_asks_if_it_is_a_pgn() {
+        let err = parse_pgn("hello world").unwrap_err();
+        assert!(err.contains("'hello'") && err.contains("PGN"), "{err}");
     }
 }
