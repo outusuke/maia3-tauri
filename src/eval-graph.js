@@ -244,6 +244,7 @@ function renderEvalLegend() {
   az.evalLegend.appendChild(scopeLabel);
   for (const g of ["brilliant", "onlymove", "inaccuracy", "mistake", "blunder"]) {
     const matches = gradeMatches(g);
+    if (!matches.length && (g === "brilliant" || g === "onlymove") && !(g === "onlymove" && analysisLines === 1)) continue;
     const item = document.createElement("button");
     item.type = "button";
     item.className = "evalLegendItem";
