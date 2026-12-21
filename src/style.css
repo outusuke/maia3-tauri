@@ -283,8 +283,6 @@ button.small.wide { width: 100%; }
 
 #enginePanel:not(:has(#engEnable:checked)),
 #humanPanel:not(:has(#hiEnable:checked)) { display: none; }
-#engineHint { display: none; }
-#analyzeTab:not(:has(#engEnable:checked, #hiEnable:checked)) #engineHint { display: block; }
 .engHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .engTitle { font-size: 14px; font-weight: 600; }
 .engHead select { min-height: 32px; padding: 2px 8px; font-size: 13px; }
