@@ -312,7 +312,7 @@
 }
 :root[data-theme="skeuo"] .aboutCard h2 { font-family: var(--font-display); }
 :root[data-theme="skeuo"] .aboutCard h2 span { color: #e8c984; }
-:root[data-theme="skeuo"] .aboutCard h3, :root[data-theme="skeuo"] .setupCard h2 {
+:root[data-theme="skeuo"] .aboutCard h3, :root[data-theme="skeuo"] .aboutFold > summary, :root[data-theme="skeuo"] .setupCard h2 {
   font-family: var(--font-display); color: #e8c984; text-shadow: 0 -1px 0 rgba(0,0,0,.8);
 }
 :root[data-theme="skeuo"] .promo-inner { background: var(--leather); border-color: #05070b; box-shadow: 0 12px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.2); }

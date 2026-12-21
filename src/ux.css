@@ -75,6 +75,9 @@ body.noGame #moves-panel > .actions > :not(#new-game-btn) { display: none; }
 
 /* ---- settings: shortcuts ---- */
 .aboutCard ul.shortcuts { gap: 6px; }
+.aboutFold > summary { margin: 18px 0 8px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
+.aboutFold > summary:hover { color: var(--text); }
+.aboutFold > p { margin: 10px 0 0; }
 .shortcuts li { display: flex; align-items: center; gap: 6px; }
 .shortcuts li span { margin-left: 6px; color: var(--muted); font-size: 13px; }
 kbd {

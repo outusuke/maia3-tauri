@@ -487,7 +487,7 @@
       <h3>Stockfish review</h3>
       <div class="setRow"><span>Search depth</span><b id="depthVal">14</b></div>
       <input type="range" id="analyzeDepthSelect" min="8" max="24" step="1" value="14" />
-      <div class="setRow"><span>Lines per move <small>(more = slower)</small></span>
+      <div class="setRow"><span title="1 is fastest. Only moves need 2 or more lines.">Lines per move <small>(more = slower)</small></span>
         <div class="chips" id="lineChips" role="group" aria-label="Lines per move">
           <button type="button" data-lines="1">1</button><button type="button" data-lines="2">2</button><button type="button" data-lines="3" class="active">3</button>
         </div>
@@ -534,27 +534,33 @@
         <button type="button" role="radio" data-value="minimal" aria-checked="true" class="active">Minimal</button>
         <button type="button" role="radio" data-value="skeuo" aria-checked="false">Skeuomorphic</button>
       </div>
-      <h3>Keyboard shortcuts</h3>
-      <ul class="shortcuts">
-        <li><kbd>N</kbd><span>Start a new game</span></li>
-        <li><kbd>U</kbd><span>Undo your last move</span></li>
-        <li><kbd>F</kbd><span>Flip the board</span></li>
-        <li><kbd>←</kbd><kbd>→</kbd><span>Step through moves</span></li>
-        <li><kbd>Home</kbd><kbd>End</kbd><span>Jump to start / current position</span></li>
-        <li><kbd>J</kbd><kbd>K</kbd><span>Next / previous mistake in Review</span></li>
-        <li><kbd>Esc</kbd><span>Deselect a piece, close dialogs, leave a side line or practice</span></li>
-        <li><kbd>Enter</kbd><span>Next puzzle, once you've solved or revealed one</span></li>
-      </ul>
-      <h3>Built with</h3>
-      <ul>
-        <li>Maia-3<span>The human-like engine, by CSSLab</span></li>
-        <li>Stockfish<span>Grades your moves in Review</span></li>
-        <li>ONNX Runtime<span>Runs the Maia model on the device</span></li>
-        <li>Tauri<span>The app framework</span></li>
-        <li>Chess pieces<span>Colin M. L. Burnett, CC BY-SA 3.0</span></li>
-      </ul>
-      <h3>License</h3>
-      <p>Free software under the GNU GPL v3.</p>
+      <details class="aboutFold">
+        <summary>Keyboard shortcuts</summary>
+        <ul class="shortcuts">
+          <li><kbd>N</kbd><span>Start a new game</span></li>
+          <li><kbd>U</kbd><span>Undo your last move</span></li>
+          <li><kbd>F</kbd><span>Flip the board</span></li>
+          <li><kbd>←</kbd><kbd>→</kbd><span>Step through moves</span></li>
+          <li><kbd>Home</kbd><kbd>End</kbd><span>Jump to start / current position</span></li>
+          <li><kbd>J</kbd><kbd>K</kbd><span>Next / previous mistake in Review</span></li>
+          <li><kbd>Space</kbd><span>Pause or resume a Maia vs Maia game</span></li>
+          <li><kbd>Esc</kbd><span>Deselect a piece, close dialogs, leave a side line or practice</span></li>
+          <li><kbd>Enter</kbd><span>Next puzzle, once you've solved or revealed one</span></li>
+          <li><kbd>Ctrl</kbd><kbd>V</kbd><span>Paste a PGN anywhere in Review to open the loader with it (⌘V on Mac)</span></li>
+          <li><kbd>Ctrl</kbd><kbd>Enter</kbd><span>Load and analyze from the paste box (⌘Enter on Mac)</span></li>
+        </ul>
+      </details>
+      <details class="aboutFold">
+        <summary>Credits and license</summary>
+        <ul>
+          <li>Maia-3<span>The human-like engine, by CSSLab</span></li>
+          <li>Stockfish<span>Grades your moves in Review</span></li>
+          <li>ONNX Runtime<span>Runs the Maia model on the device</span></li>
+          <li>Tauri<span>The app framework</span></li>
+          <li>Chess pieces<span>Colin M. L. Burnett, CC BY-SA 3.0</span></li>
+        </ul>
+        <p>Free software under the GNU GPL v3.</p>
+      </details>
       <div class="aboutRepo">
         <code>github.com/outusuke/maia3-tauri</code>
         <button class="small" id="about-copy" type="button">Copy link</button>
