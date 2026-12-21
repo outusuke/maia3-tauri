@@ -20,10 +20,10 @@ function readAnalysisCache() {
   try { return JSON.parse(localStorage.getItem(ANALYSIS_KEY)) || []; } catch { return []; }
 }
 
-function cacheAnalysis(game, result, depth) {
+function cacheAnalysis(game, result, depth, lines) {
   const key = analysisKey(game.startFen, game.sans);
   const keep = readAnalysisCache().filter((e) => e.key !== key);
-  keep.unshift({ key, depth, analysis: result });
+  keep.unshift({ key, depth, lines, analysis: result });
   keep.length = Math.min(keep.length, ANALYSIS_MAX);
   // out of space: drop the oldest analysis and try again
   while (keep.length) {
@@ -37,6 +37,7 @@ function applyCachedAnalysis(game) {
   if (!hit || hit.analysis.length !== game.sans.length) return;
   analysis = hit.analysis;
   analysisDepth = hit.depth;
+  analysisLines = hit.lines || 0;
   if (hit.depth >= Number(az.depthSelect.min) && hit.depth <= Number(az.depthSelect.max)) az.depthSelect.value = String(hit.depth);
   az.analyzeStatus.textContent = `Analyzed ${Math.ceil(analysis.length / 2)} moves (saved from last time).`;
   renderAnalyzeMoveList();

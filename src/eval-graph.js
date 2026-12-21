@@ -254,8 +254,10 @@ function renderEvalLegend() {
     dot.style.background = EVAL_GRADE_COLORS[g];
     item.appendChild(dot);
     const noun = matches.length === 1 ? GRADE_NOUN_SINGULAR[g] : GRADE_NOUN_PLURAL[g];
-    item.appendChild(document.createTextNode(`${matches.length} ${noun}`));
-    item.title = matches.length ? `Jump to the next ${EVAL_GRADE_NAME[g].toLowerCase()}` : "";
+    const unmeasured = g === "onlymove" && analysisLines === 1;
+    item.appendChild(document.createTextNode(unmeasured ? "only moves: not measured" : `${matches.length} ${noun}`));
+    item.title = unmeasured ? "Finding only moves needs a second-best line. Set Lines per move to 2 or 3 in Settings and analyze again."
+      : matches.length ? `Jump to the next ${EVAL_GRADE_NAME[g].toLowerCase()}` : "";
     item.addEventListener("click", () => jumpToGrade(g));
     az.evalLegend.appendChild(item);
   }

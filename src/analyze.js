@@ -91,6 +91,7 @@ const engCache = new Map();
 // Remainders of searched lines, so stepping along one shows something instantly.
 const engSeed = new Map();
 let analysisDepth = 0;
+let analysisLines = 0;
 
 function engSeedLine(startFen, line, depth) {
   if (line.mate !== null && line.mate !== undefined) return;   // mate distances change along the line

@@ -37,6 +37,7 @@ function snapshotSession() {
       practiceSide: az.practiceSideSelect.value,
       analysis,
       depth: analysisDepth,
+      lines: analysisLines,
       viewPly: azViewPly,
       flipped: azFlipped,
       flippedByUser: azFlippedByUser,
@@ -127,6 +128,7 @@ function restoreAnalyze(a) {
   if (a.analysis) {
     analysis = a.analysis;
     analysisDepth = a.depth;
+    analysisLines = a.lines || 0;
     az.analyzeStatus.textContent = `Analyzed ${Math.ceil(analysis.length / 2)} moves.`;
     renderAnalyzeMoveList();
     renderFlaggedList();

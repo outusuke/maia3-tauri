@@ -736,7 +736,8 @@ az.analyzeBtn.addEventListener("click", async () => {
       moveTimeSecs: analyzeOpts.capSecs,
     });
     analysisDepth = analysisDepthUsed;
-    cacheAnalysis(loadedGame, analysis, analysisDepthUsed);
+    analysisLines = analyzeOpts.lines;
+    cacheAnalysis(loadedGame, analysis, analysisDepthUsed, analysisLines);
     az.analyzeStatus.textContent = `Analyzed ${Math.ceil(analysis.length / 2)} moves.`;
     renderAnalyzeMoveList();
     renderFlaggedList();
