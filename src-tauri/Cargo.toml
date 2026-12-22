@@ -1,6 +1,6 @@
 [package]
 name = "maia-chess"
-version = "2.5.8"
+version = "2.5.9"
 description = "A simple Lichess-style chess GUI that plays against the Maia-3 human-like engine"
 license = "GPL-3.0"
 edition = "2024"
