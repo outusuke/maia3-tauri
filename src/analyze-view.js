@@ -807,7 +807,7 @@ function renderAnalyzeMoveList() {
 az.sideSelect.addEventListener("change", () => {
   orientAnalyzeBoardForSide();
   azFlippedByUser = az.sideSelect.value !== "both";
-  if (analysis) { renderAnalyzeMoveList(); renderAccuracy(); renderFlaggedList(); refreshPlayedLabels(); }
+  if (analysis) { az.practiceSideSelect.value = az.sideSelect.value; renderAnalyzeMoveList(); renderAccuracy(); renderFlaggedList(); refreshPlayedLabels(); }
   if (!puzzleMode) renderAnalyzeBoard();
 });
 
