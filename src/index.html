@@ -93,7 +93,6 @@
           <p class="sheetError" id="sheet-error" role="alert" hidden></p>
           <p class="hint sheetNote" id="sheet-note" hidden>A game is in progress. Strength changes apply to it right away; starting a new game abandons it.</p>
           <button id="start-btn" class="primary" title="Shortcut: N">Start game</button>
-          <button type="button" class="linkBtn" id="import-link">Import PGN to review &#9656;</button>
 
           <details id="advanced-settings">
             <summary id="advanced-summary">Starting position &middot; FEN</summary>
@@ -139,7 +138,7 @@
 
     <div class="tabPanel" id="analyzeTab" data-pane="moves">
       <section id="analyze-board-wrap" class="boardCol">
-        <div id="analyzeStatus" class="statusLine" role="status">Open a recent game or paste a PGN.</div>
+        <div id="analyzeStatus" class="statusLine" role="status"></div>
         <div class="materialBar" id="aMaterialTop"></div>
         <div class="boardFrame"><div class="evalBar" id="evalBar" aria-hidden="true"><b id="evalBarFill"></b><span id="evalBarNum"></span></div><div id="analyzeBoard" aria-label="analysis board"></div>
           <div class="boardOverlay" id="reviewEmpty" hidden>

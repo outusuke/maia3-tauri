@@ -432,7 +432,6 @@
     az.pgnInput.focus({ preventScroll: true });
     az.loadPanel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  $("import-link").addEventListener("click", () => { switchTab("analyze"); showLoader(); });
   $("gameBarLoad").addEventListener("click", showLoader);
 
   const drop = $("pgnDrop"), fileIn = $("pgnFile");
