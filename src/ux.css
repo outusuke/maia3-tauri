@@ -397,10 +397,8 @@ body.noGame .sheetClose { display: none; }
   :root[data-theme="minimal"] .importHead h2 { margin: 0 0 6px; font-size: 30px; letter-spacing: -0.02em; }
   :root[data-theme="minimal"] .importHead p { margin: 0 0 8px; color: var(--muted); }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #loadPanel { order: 1; padding: 0; background: none; }
-  :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #analyzeControlsPanel { display: block; order: 2; }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #recentPanel { order: 3; padding: 0; background: none; }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #loadPanel > h2,
-  :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #analyzeControlsPanel > h2,
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #loadGameBtn { display: none; }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #loadPanel .inlineRow { justify-content: flex-end; }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #recentPanel > h2::after { content: none; }
