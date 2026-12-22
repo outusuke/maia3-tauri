@@ -450,6 +450,15 @@
   ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", (e) => readPgnFile(e.dataTransfer.files[0]));
+  ["dragover", "drop"].forEach((t) => document.addEventListener(t, (e) => {
+    if (!e.dataTransfer || ![...e.dataTransfer.types].includes("Files")) return;
+    e.preventDefault();
+    if (t === "drop" && !e.target.closest("#pgnDrop")) {
+      switchTab("analyze");
+      showLoader();
+      readPgnFile(e.dataTransfer.files[0]);
+    }
+  }));
 
   // movetext tokens only: headers, comments, move numbers and results don't count
   function approxPlies(text) {
