@@ -4,6 +4,8 @@ on:
     inputs:
       models:
         description: "Models to bundle (space-separated ids from the models release; blank uses the MODELS file)"
+      tag:
+        description: "Release tag to attach the build to (blank just builds)"
   release:
     types: [published]
 jobs:
@@ -42,8 +44,8 @@ jobs:
           name: windows-installer
           path: src-tauri/target/release/bundle/nsis/maia3-tauri-setup.exe
       - name: Attach to release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.tag != ''
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.event.release.tag_name }}
+          tag_name: ${{ github.event.release.tag_name || inputs.tag }}
           files: src-tauri/target/release/bundle/nsis/maia3-tauri-setup.exe
