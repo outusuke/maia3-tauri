@@ -213,24 +213,6 @@ function renderEvalInfo(ply) {
   add(` · eval ${before === after ? after : `${before} → ${after}`}`, "evalMuted");
   const timeNote = moveTimeNote(ply - 1);
   if (timeNote) add(` · ${timeNote}`, "evalMuted");
-
-  if (!puzzleMode && !isPositiveGrade(m.grade) && m.bestMoveSan) {
-    add(" · better: ", "evalMuted");
-    const b = document.createElement(hasClickableLine(m) ? "span" : "b");
-    b.textContent = m.bestMoveSan;
-    if (hasClickableLine(m)) {
-      b.className = "lineMove bestMove";
-      b.title = "Show the better move on the board";
-      b.addEventListener("click", (e) => { e.stopPropagation(); startVariation(ply - 1, 1); });
-    }
-    box.appendChild(b);
-  }
-
-  az.evalLine.textContent = "";
-  if (!puzzleMode && !isPositiveGrade(m.grade) && hasClickableLine(m)) {
-    renderLineChips(az.evalLine, m, (n) => startVariation(ply - 1, n));
-    az.evalLine.dataset.ply = String(ply - 1);
-  }
 }
 
 function renderEvalLegend() {

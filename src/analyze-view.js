@@ -111,8 +111,7 @@ function renderAnalyzeBoard() {
     atEnd = azViewPly >= maxPly;
   }
   setBoardNav(atStart, atEnd);
-  az.variationBar.style.display = variation ? "flex" : "none";
-  syncLineHighlights();
+  renderMoveCard();
   highlightCurrentMove();
   drawEvalGraph();
   hiRefresh();
@@ -196,8 +195,6 @@ function setFreeVariation(v) {
   v.ply = -1;
   v.m = { fenBefore: v.fens[0], bestLineSan: v.sans };
   variation = v;
-  az.variationTitle.textContent = "Your line — move a piece to branch off";
-  renderLineChips(az.variationLine, v.m, (n) => { v.idx = n; renderAnalyzeBoard(); });
   renderAnalyzeBoard();
 }
 
@@ -428,7 +425,60 @@ for (const c of arrowChips) {
   });
 }
 syncArrowChips();
-az.variationExitBtn.addEventListener("click", () => { variation = null; renderAnalyzeBoard(); });
+function exitVariation() {
+  // engine and game lines go back to the reviewed move, not the position before it
+  if (variation.ply >= 0) azViewPly = variation.ply + 1;
+  variation = null;
+  renderAnalyzeBoard();
+}
+az.variationExitBtn.addEventListener("click", exitVariation);
+
+function reviewedPly() {
+  if (variation) return variation.ply;
+  return analysis ? azViewPly - 1 : -1;
+}
+az.bestLineBtn.addEventListener("click", () => startVariation(reviewedPly(), 1));
+// idx 2 lands on the reply to the game move
+az.playedLineBtn.addEventListener("click", () => startPlayedVariation(reviewedPly(), 2));
+az.moveRetryBtn.addEventListener("click", () => startRetry(analysis[reviewedPly()]));
+
+function renderMoveCard() {
+  const i = reviewedPly();
+  const m = i >= 0 ? analysis[i] : null;
+  az.variationBar.style.display = variation || m ? "flex" : "none";
+  az.variationExitBtn.hidden = !variation;
+  az.variationActions.hidden = !m;
+  az.variationLine.hidden = !variation;
+
+  az.variationTitle.textContent = m ? "" : "Your line — move a piece to branch off";
+  az.variationNote.textContent = "";
+  if (m) {
+    const grade = displayGrade(i);
+    const chip = document.createElement("span");
+    chip.className = `gradeChip ${gradeClass(grade)}`;
+    const name = document.createElement("span");
+    name.className = gradeClass(grade);
+    name.textContent = EVAL_GRADE_NAME[grade];
+    az.variationTitle.append(chip, `${moveLabel(i)} `, name);
+
+    const otherBest = Boolean(m.bestMoveSan) && m.bestMoveSan !== m.san;
+    if (otherBest) {
+      az.variationNote.textContent = `${isPositiveGrade(m.grade) ? "Engine also likes" : "Best was"} ${m.bestMoveSan}`;
+    }
+    az.bestLineBtn.hidden = !otherBest || !hasClickableLine(m);
+    az.bestLineBtn.classList.toggle("active", Boolean(variation && !variation.played));
+    az.playedLineBtn.hidden = !hasPlayedLine(m);
+    az.playedLineBtn.textContent = `After ${m.san}`;
+    az.playedLineBtn.classList.toggle("active", Boolean(variation && variation.played));
+    az.moveRetryBtn.hidden = !m.bestMoveUci || (isPositiveGrade(m.grade) && !m.missedChance);
+  }
+  az.variationNote.hidden = !az.variationNote.textContent;
+
+  if (variation) {
+    renderLineChips(az.variationLine, variation.m, (n) => { variation.idx = n; renderAnalyzeBoard(); });
+    setActiveChip(az.variationLine, variation.idx);
+  }
+}
 
 function setPane(name) {
   az.tab.dataset.pane = name;
@@ -464,8 +514,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (variation) {
       e.preventDefault();
-      variation = null;
-      renderAnalyzeBoard();
+      exitVariation();
     } else if (puzzleMode) {
       e.preventDefault();
       if (puzzleSelected) {
@@ -543,11 +592,6 @@ function startPlayedVariation(i, idx) {
     idx: Math.max(0, Math.min(idx, m.playedLineFens.length + 1)),
   };
   azViewPly = i;
-
-  const num = Math.floor(i / 2) + 1;
-  const label = sideToMove(m.fenBefore) === "white" ? `${num}.` : `${num}...`;
-  az.variationTitle.textContent = `What follows ${label} ${m.san}`;
-  renderLineChips(az.variationLine, line, (n) => { variation.idx = n; renderAnalyzeBoard(); });
   renderAnalyzeBoard();
 }
 
@@ -562,22 +606,8 @@ function startVariation(i, idx) {
     ucis: m.bestLineUci,
     idx: Math.max(0, Math.min(idx, m.bestLineFens.length)),
   };
-  azViewPly = i; // exiting the variation returns to where it branched off
-
-  const mover = sideToMove(m.fenBefore);
-  const num = Math.floor(i / 2) + 1;
-  az.variationTitle.textContent = `Engine line instead of ${mover === "white" ? `${num}.` : `${num}...`} ${m.san}`;
-  renderLineChips(az.variationLine, m, (n) => { variation.idx = n; renderAnalyzeBoard(); });
+  azViewPly = i;
   renderAnalyzeBoard();
-}
-
-function syncLineHighlights() {
-  az.flaggedList.querySelectorAll(".lineMoves").forEach((box) => {
-    const here = variation && String(variation.ply) === box.dataset.ply
-      && Boolean(variation.played) === (box.dataset.played === "1");
-    setActiveChip(box, here ? variation.idx : -1);
-  });
-  if (variation) setActiveChip(az.variationLine, variation.idx);
 }
 
 // In practice, flip inverts the side-to-move orientation instead of touching the review board
@@ -590,7 +620,7 @@ az.flipBtn.addEventListener("click", () => {
   azFlipped = !azFlipped;
   azFlippedByUser = true;
   renderAnalyzeBoard();
-  if (analysis) { renderAccuracy(); renderReviewHints(); refreshPlayedLabels(); }
+  if (analysis) { renderAccuracy(); renderReviewHints(); }
 });
 
 function orientAnalyzeBoardForSide() {
@@ -746,6 +776,7 @@ az.analyzeBtn.addEventListener("click", async () => {
     az.moveListPanel.style.display = "block";
     az.flaggedPanel.style.display = "block";
     az.controlsPanel.classList.add("collapsed");
+    if (!puzzleMode) renderAnalyzeBoard();
   } catch (err) {
     az.analyzeStatus.textContent = String(err) === "cancelled" ? "Analysis cancelled." : "Analysis failed: " + err;
   } finally {
@@ -807,7 +838,7 @@ function renderAnalyzeMoveList() {
 az.sideSelect.addEventListener("change", () => {
   orientAnalyzeBoardForSide();
   azFlippedByUser = az.sideSelect.value !== "both";
-  if (analysis) { az.practiceSideSelect.value = az.sideSelect.value; renderAnalyzeMoveList(); renderAccuracy(); renderFlaggedList(); refreshPlayedLabels(); }
+  if (analysis) { az.practiceSideSelect.value = az.sideSelect.value; renderAnalyzeMoveList(); renderAccuracy(); renderFlaggedList(); }
   if (!puzzleMode) renderAnalyzeBoard();
 });
 
@@ -918,14 +949,6 @@ function openingNote() {
   return { tag: "Opening", text: `${head} Named through ${moveLabel(found.plies - 1)}.` };
 }
 
-function playedLabel(mover) {
-  return mover === mySide() ? "— after your move:" : "— after their move:";
-}
-
-function refreshPlayedLabels() {
-  az.flaggedList.querySelectorAll("[data-mover]").forEach((el) => { el.textContent = playedLabel(el.dataset.mover); });
-}
-
 function renderReviewHints() {
   az.reviewHints.textContent = "";
   for (const { tag, text } of [openingNote(), ...timeSummary()].filter(Boolean)) {
@@ -1006,20 +1029,6 @@ function renderFlaggedList() {
       div.appendChild(timeLine);
     }
 
-    if (hasPlayedLine(m)) {
-      const after = document.createElement("div");
-      after.dataset.mover = mover;
-      after.textContent = playedLabel(mover);
-      div.appendChild(after);
-      const played = document.createElement("div");
-      played.className = "line lineMoves";
-      played.dataset.ply = String(i);
-      played.dataset.played = "1";
-      renderLineChips(played, { fenBefore: m.fenBefore, bestLineSan: [m.san].concat(m.playedLineSan) },
-        (n) => startPlayedVariation(i, n));
-      div.appendChild(played);
-    }
-
     const better = document.createElement("div");
     if (m.bestMoveSan) {
       better.appendChild(document.createTextNode("— better was "));
@@ -1033,15 +1042,6 @@ function renderFlaggedList() {
       better.appendChild(b);
     }
     div.appendChild(better);
-
-    if (m.bestLineSan && m.bestLineSan.length) {
-      const line = document.createElement("div");
-      line.className = "line lineMoves";
-      line.dataset.ply = String(i);
-      if (clickable) renderLineChips(line, m, (n) => startVariation(i, n));
-      else line.textContent = m.bestLineSan.join(" ");
-      div.appendChild(line);
-    }
 
     div.addEventListener("click", () => azGoToPly(i + 1));
     if (rank >= KEY_MOMENT_LIMIT) {

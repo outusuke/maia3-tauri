@@ -174,7 +174,13 @@
         <div id="variationBar" style="display:none;">
           <div class="variationHead">
             <span id="variationTitle"></span>
-            <button class="small" id="variationExitBtn" title="Return to the game position (Esc)">Back to game</button>
+            <button class="small" id="variationExitBtn" title="Return to the game (Esc)">Back to game</button>
+          </div>
+          <div id="variationNote" class="hint"></div>
+          <div class="variationActions" id="variationActions">
+            <button type="button" class="small" id="bestLineBtn" title="Play out the engine's best move instead">Best line</button>
+            <button type="button" class="small" id="playedLineBtn" title="See how the game move gets answered"></button>
+            <button type="button" class="small" id="moveRetryBtn" title="Find a better move yourself">Retry</button>
           </div>
           <div id="variationLine" class="lineMoves"></div>
         </div>
@@ -249,7 +255,6 @@
           </div>
           <div id="evalGraphWrap"><svg id="evalGraph"></svg></div>
           <div id="evalInfo"></div>
-          <div id="evalLine" class="lineMoves"></div>
           <div id="evalLegend"></div>
         </div>
 

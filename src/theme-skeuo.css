@@ -189,6 +189,7 @@
 :root[data-theme="skeuo"] button.small:hover:not(:disabled) { background: var(--metal-key-hover); }
 :root[data-theme="skeuo"] button.small:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #6c7484, inset 0 2px 4px rgba(0,0,0,.25); }
 :root[data-theme="skeuo"] button.small:disabled { opacity: .6; box-shadow: 0 1px 0 #8d95a3, inset 0 1px 0 rgba(255,255,255,.6); }
+:root[data-theme="skeuo"] .variationActions button.small.active { background: var(--jelly); border-color: #2a4fae; color: #fff; }
 :root[data-theme="skeuo"] button.small.danger {
   color: #8f1d17; border-color: #8f3a35; background: linear-gradient(180deg, #fff0ee, #f0c4bf 50%, #e1a29b 51%, #f2cec9);
   box-shadow: 0 3px 0 #8a4a45, 0 5px 6px rgba(0,0,0,.4), inset 0 1px 0 #fff;
@@ -275,10 +276,7 @@
   box-shadow: 0 2px 5px rgba(0,0,0,.5), inset 0 -2px 0 rgba(160,130,70,.18);
 }
 :root[data-theme="skeuo"] .recentItem:hover { background: linear-gradient(180deg, #fffdf2, #f7efd8); }
-:root[data-theme="skeuo"] .recentMeta,
-:root[data-theme="skeuo"] .flaggedItem .line,
-:root[data-theme="skeuo"] .flaggedItem .lineNum,
-:root[data-theme="skeuo"] .flaggedItem .lineLabel { color: #5b4c30; }
+:root[data-theme="skeuo"] .recentMeta { color: #5b4c30; }
 :root[data-theme="skeuo"] .flaggedItem .lineMove { color: var(--ink); }
 :root[data-theme="skeuo"] .flaggedItem .lineMove:hover { background: rgba(34,48,79,.14); }
 :root[data-theme="skeuo"] .flaggedItem .lineMove.active { background: #3b6ef2; color: #fff; }
