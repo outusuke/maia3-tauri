@@ -462,10 +462,9 @@ function renderMoveCard() {
     az.variationTitle.append(chip, `${moveLabel(i)} `, name);
 
     const otherBest = Boolean(m.bestMoveSan) && m.bestMoveSan !== m.san;
-    if (otherBest) {
-      az.variationNote.textContent = `${isPositiveGrade(m.grade) ? "Engine also likes" : "Best was"} ${m.bestMoveSan} · `;
-    }
-    az.variationNote.textContent += moveEvalText(i);
+    // the button names the move, so text is only needed when there's no line to play
+    if (otherBest && !hasClickableLine(m)) az.variationNote.textContent = `Best was ${m.bestMoveSan}`;
+    az.bestLineBtn.textContent = `Show ${m.bestMoveSan}`;
     az.bestLineBtn.hidden = !otherBest || !hasClickableLine(m);
     az.bestLineBtn.classList.toggle("active", Boolean(variation && !variation.played));
     az.playedLineBtn.hidden = !hasPlayedLine(m);

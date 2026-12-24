@@ -556,18 +556,7 @@
   ["renderAnalyzeBoard", "renderFlaggedList", "loadAnalysisGame", "enterPuzzleMode", "exitPuzzleMode", "resumePractice"]
     .forEach((n) => wrap(n, { after: syncMoments }));
 
-  // ---------- Review: moves and summary tabs ----------
-  const reviewTabs = [...document.querySelectorAll("#reviewTabs button")];
-  function setReviewView(view) {
-    az.tab.dataset.view = view;
-    reviewTabs.forEach((b) => b.classList.toggle("active", b.dataset.view === view));
-    if (analysis) drawEvalGraph();
-  }
-  reviewTabs.forEach((b) => b.addEventListener("click", () => setReviewView(b.dataset.view)));
-  az.flaggedList.addEventListener("click", () => setReviewView("moves"));
   $("nextMomentBtn").addEventListener("click", () => stepMoment(1));
-  wrap("loadAnalysisGame", { after: () => setReviewView("moves") });
-  setReviewView("moves");
 
   // ---------- Review: copy the game with evals, grades and best moves as a PGN ----------
   const GRADE_NAG = { brilliant: "$3", inaccuracy: "$6", mistake: "$2", blunder: "$4" };
