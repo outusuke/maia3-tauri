@@ -463,12 +463,13 @@ function renderMoveCard() {
 
     const otherBest = Boolean(m.bestMoveSan) && m.bestMoveSan !== m.san;
     if (otherBest) {
-      az.variationNote.textContent = `${isPositiveGrade(m.grade) ? "Engine also likes" : "Best was"} ${m.bestMoveSan}`;
+      az.variationNote.textContent = `${isPositiveGrade(m.grade) ? "Engine also likes" : "Best was"} ${m.bestMoveSan} · `;
     }
+    az.variationNote.textContent += moveEvalText(i);
     az.bestLineBtn.hidden = !otherBest || !hasClickableLine(m);
     az.bestLineBtn.classList.toggle("active", Boolean(variation && !variation.played));
     az.playedLineBtn.hidden = !hasPlayedLine(m);
-    az.playedLineBtn.textContent = `After ${m.san}`;
+    az.playedLineBtn.textContent = "See reply";
     az.playedLineBtn.classList.toggle("active", Boolean(variation && variation.played));
     az.moveRetryBtn.hidden = !m.bestMoveUci || (isPositiveGrade(m.grade) && !m.missedChance);
   }
@@ -776,7 +777,7 @@ az.analyzeBtn.addEventListener("click", async () => {
     az.moveListPanel.style.display = "block";
     az.flaggedPanel.style.display = "block";
     az.controlsPanel.classList.add("collapsed");
-    if (!puzzleMode) renderAnalyzeBoard();
+    if (!puzzleMode) openAtFirstMistake();
   } catch (err) {
     az.analyzeStatus.textContent = String(err) === "cancelled" ? "Analysis cancelled." : "Analysis failed: " + err;
   } finally {
@@ -962,6 +963,14 @@ function renderReviewHints() {
   }
 }
 
+function openAtFirstMistake() {
+  const first = analysis.findIndex((m) => (m.grade === "mistake" || m.grade === "blunder" || m.missedChance)
+    && (az.sideSelect.value === "both" || sideToMove(m.fenBefore) === az.sideSelect.value));
+  variation = null;
+  azViewPly = first + 1;
+  renderAnalyzeBoard();
+}
+
 function renderFlaggedList() {
   az.flaggedList.innerHTML = "";
   renderReviewHints();
@@ -971,8 +980,7 @@ function renderFlaggedList() {
     .filter(({ m }) => (m.grade === "mistake" || m.grade === "blunder" || m.missedChance)
       && (want === "both" || sideToMove(m.fenBefore) === want))
     .sort((a, b) => (b.m.lossWc || 0) - (a.m.lossWc || 0));
-  // folded by default; the practice button below it stays visible
-  az.flaggedPanel.classList.add("listCollapsed");
+    az.flaggedPanel.classList.remove("listCollapsed");
   az.flaggedCount.textContent = flagged.length > KEY_MOMENT_LIMIT
     ? `(top ${KEY_MOMENT_LIMIT} of ${flagged.length})`
     : flagged.length ? `(${flagged.length})` : "";
@@ -991,6 +999,8 @@ function renderFlaggedList() {
     const clickable = hasClickableLine(m);
     const div = document.createElement("div");
     div.className = "flaggedItem";
+    // ranked by severity for the cutoff, shown in game order like Previous/Next
+    div.style.order = i;
 
     const head = document.createElement("div");
     head.className = "head";
@@ -1030,6 +1040,7 @@ function renderFlaggedList() {
     }
 
     const better = document.createElement("div");
+    better.className = "better";
     if (m.bestMoveSan) {
       better.appendChild(document.createTextNode("— better was "));
       const b = document.createElement(clickable ? "span" : "b");
@@ -1054,6 +1065,7 @@ function renderFlaggedList() {
   if (extra.length) {
     const more = document.createElement("button");
     more.className = "small wide";
+    more.style.order = analysis.length;
     more.textContent = `Show ${extra.length} smaller mistakes`;
     more.addEventListener("click", () => {
       extra.forEach((d) => { d.hidden = false; });

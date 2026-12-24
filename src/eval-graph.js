@@ -186,6 +186,8 @@ function drawEvalGraph() {
 
 function renderEvalInfo(ply) {
   const box = az.evalInfo;
+  // the move card covers the current move, so this is only a hover readout
+  box.hidden = !puzzleMode && evalHoverPly === null;
   box.textContent = "";
   const add = (text, cls) => {
     const s = document.createElement("span");
@@ -210,9 +212,16 @@ function renderEvalInfo(ply) {
 
   const before = evalLabel(m.evalBeforeCp, m.mateBefore);
   const after = evalLabel(m.evalAfterCp, m.mateAfter);
-  add(` · eval ${before === after ? after : `${before} → ${after}`}`, "evalMuted");
-  const timeNote = moveTimeNote(ply - 1);
-  if (timeNote) add(` · ${timeNote}`, "evalMuted");
+  add(` · ${moveEvalText(ply - 1)}`, "evalMuted");
+}
+
+function moveEvalText(i) {
+  const m = analysis[i];
+  const before = evalLabel(m.evalBeforeCp, m.mateBefore);
+  const after = evalLabel(m.evalAfterCp, m.mateAfter);
+  const text = `eval ${before === after ? after : `${before} → ${after}`}`;
+  const timeNote = moveTimeNote(i);
+  return timeNote ? `${text} · ${timeNote}` : text;
 }
 
 function renderEvalLegend() {

@@ -399,7 +399,7 @@ body.noGame .sheetClose { display: none; }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #loadPanel { order: 1; padding: 0; background: none; }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #recentPanel { order: 3; padding: 0; background: none; }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #loadPanel > h2,
-  :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #loadGameBtn { display: none; }
+  :root[data-theme="minimal"] #analyzeTab:not(.hasGame):has(#pgnInput:placeholder-shown) #loadGameBtn { display: none; }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #loadPanel .inlineRow { justify-content: flex-end; }
   :root[data-theme="minimal"] #analyzeTab:not(.hasGame) #recentPanel > h2::after { content: none; }
 }
@@ -440,3 +440,41 @@ input[type="checkbox"] { accent-color: var(--accent); }
   white-space: nowrap; font-size: 11px; font-weight: 400; color: var(--muted);
 }
 :root[data-theme="minimal"] #side-select button.active::after { color: var(--text); font-weight: 600; }
+
+/* ================= Review: move card first, then graph and mistakes ================= */
+#analyzeSide #variationBar { position: static; order: -1; flex: none; }
+#analyzeTab.analyzed #variationBar { min-height: 108px; }
+#variationBar .variationHead { min-height: 30px; font-size: 15px; }
+#variationBar .variationActions button.small { flex: 1; border: 1px solid #4a5266; }
+#variationBar #moveRetryBtn { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+#analyzeTab.analyzed.analyzed.analyzed #flaggedPanel { order: 1; }
+#analyzeTab.analyzed.analyzed.analyzed #evalGraphBox { order: 2; }
+#analyzeTab.analyzed.analyzed.analyzed #accuracyPanel { order: 3; }
+.flaggedItem > div:not(.head):not(.better) { display: none; }
+/* the best move stays hidden until practice is done */
+#analyzeTab:not(.practiceDone) .flaggedItem .better { display: none; }
+.flaggedItem .head > span { white-space: nowrap; }
+.flaggedItem .head { flex-wrap: wrap; }
+#variationBar .variationActions button.small.active { background: #3b6ef2; border-color: #3b6ef2; color: #fff; }
+
+/* ================= Review tabs: one job per screen ================= */
+#reviewTabs { display: none; order: -3; gap: 4px; padding: 4px; border-radius: 12px; background: var(--panel-bg); flex: none; }
+#reviewTabs button { flex: 1; min-height: 32px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+#reviewTabs button.active { background: var(--panel-bg-2); color: var(--text); }
+#analyzeTab.analyzed:not(.practicing) #reviewTabs { display: flex; }
+#variationBar #playedLineBtn { display: none; }
+
+#analyzeTab.analyzed:not(.practicing)[data-view="moves"] :is(#accuracyPanel, #flaggedPanel, #arrowChips, #evalLegend, .gameBarSide, #analyzeControlsPanel) { display: none !important; }
+#analyzeTab.analyzed:not(.practicing)[data-view="summary"] :is(#variationBar, #moveListPanel, #arrowChips, #analyzeControlsPanel) { display: none !important; }
+
+#analyzeTab.analyzed.analyzed.analyzed[data-view="moves"] #evalGraphBox { order: 1; padding: 8px; }
+#analyzeTab.analyzed[data-view="moves"] :is(#evalGraphWrap, #evalGraph) { height: 90px; min-height: 0; }
+#analyzeTab.analyzed[data-view="moves"] #variationBar { order: 2; }
+#analyzeTab.analyzed.analyzed.analyzed[data-view="moves"] #moveListPanel { order: 3; }
+#analyzeTab.analyzed[data-view="moves"] #moveListPanel .moveList { max-height: 260px; overflow-y: auto; }
+#analyzeTab.analyzed[data-view="moves"] #az-moves-toggle { display: none; }
+
+#analyzeTab.analyzed.analyzed.analyzed[data-view="summary"] #accuracyPanel { order: 1; }
+#analyzeTab.analyzed.analyzed.analyzed[data-view="summary"] #evalGraphBox { order: 2; }
+#analyzeTab.analyzed.analyzed.analyzed[data-view="summary"] #flaggedPanel { order: 3; }
+#analyzeTab[data-view="summary"] .momentNav { display: none; }

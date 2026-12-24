@@ -47,7 +47,7 @@ function applyCachedAnalysis(game) {
   az.moveListPanel.style.display = "block";
   az.flaggedPanel.style.display = "block";
   az.controlsPanel.classList.add("collapsed");
-  renderAnalyzeBoard();
+  openAtFirstMistake();
 }
 
 function saveRecentGame() {
