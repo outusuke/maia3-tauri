@@ -8,9 +8,9 @@
 python3 scripts/fetch_assets.py --models maia3-5m maia3-23m   # pick other models
 ```
 
-`ORT_DYLIB_PATH` overrides the bundled ONNX Runtime and `STOCKFISH_PATH` the bundled Stockfish. `STOCKFISH_TAG` pins a release (default: latest).
+`ORT_DYLIB_PATH` overrides the bundled ONNX Runtime and `STOCKFISH_PATH` the bundled Stockfish. `STOCKFISH_TAG` pins the Windows release (default: latest).
 
-Desktop runs the official Stockfish binary as a child process over UCI. Android loads it in-process.
+Desktop runs Stockfish as a child process over UCI: a lite build (needs `g++`) on Linux, the official binary on Windows. Android loads it in-process.
 
 ## build
 

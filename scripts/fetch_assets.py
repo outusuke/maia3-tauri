@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import urllib.request
 import zipfile
 
@@ -25,6 +26,13 @@ SF_DIR = ROOT / "src-tauri" / "resources" / "stockfish"
 
 ORT_VERSION = os.environ.get("ORT_VERSION", "1.32.0")
 SF_TAG = os.environ.get("STOCKFISH_TAG")
+
+# Lichess's Stockfish 19 with a ~1 MB net; official releases only ship the full-size one
+LITE_REPO = "https://github.com/lichess-org/dart-multistockfish"
+LITE_COMMIT = "94b39d644267e0c5599569d8f7a0dae37d3f2c9f"
+LITE_SOURCES = "pkgs/multistockfish_light/ios/multistockfish_light/Sources/multistockfish_light"
+LITE_NET = "nn-61e7af4bb97d.nnue"
+LITE_NET_SHA256 = "61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b"
 
 
 def get(url: str) -> bytes:
@@ -89,14 +97,43 @@ def fetch_models(ids: list[str]) -> None:
     print("models:", sorted(f.name for f in MODELS_DIR.iterdir()))
 
 
+def build_lite_stockfish(arm: bool) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp)
+        git = ["git", "-C", str(work)]
+        subprocess.run(git + ["init", "-q"], check=True)
+        subprocess.run(git + ["fetch", "-q", "--depth", "1", LITE_REPO, LITE_COMMIT], check=True)
+        subprocess.run(git + ["checkout", "-q", "FETCH_HEAD"], check=True)
+
+        net = get(f"https://tests.stockfishchess.org/api/nn/{LITE_NET}")
+        if hashlib.sha256(net).hexdigest() != LITE_NET_SHA256:
+            sys.exit(f"checksum mismatch for {LITE_NET}")
+        # incbin looks for the net in the compiler's working directory
+        (work / LITE_NET).write_bytes(net)
+
+        root = work / LITE_SOURCES
+        engine = root / "StockfishLight" / "src"
+        sources = [str(p) for p in engine.rglob("*.cpp") if "universal" not in p.parts]
+        simd = ["-DUSE_NEON=8"] if arm else ["-msse4.1", "-mpopcnt", "-DUSE_SSE41", "-DUSE_SSSE3", "-DUSE_SSE2"]
+        clear(SF_DIR)
+        out = SF_DIR / "stockfish"
+        print("building lite Stockfish, takes about a minute")
+        subprocess.run(
+            ["g++", "-std=c++17", "-O3", "-DNDEBUG", "-DIS_64BIT", "-DUSE_POPCNT", "-DUSE_PTHREADS", "-pthread",
+             *simd, *sources, str(root / "sfio.cpp"), "-o", str(out)],
+            cwd=work, check=True,
+        )
+    print("stockfish:", sorted(f.name for f in SF_DIR.iterdir()))
+
+
 def fetch_stockfish() -> None:
     system = platform.system()
     arm = platform.machine().lower() in ("arm64", "aarch64")
+    if system == "Linux":
+        return build_lite_stockfish(arm)
     arch = "arm64" if arm else "x86-64"
     if system == "Windows":
         name, ext = f"stockfish-windows-{arch}-universal", "zip"
-    elif system == "Linux":
-        name, ext = f"stockfish-linux-{arch}-universal", "tar.gz"
     else:
         sys.exit(f"no Stockfish package wired up for {system}")
 
