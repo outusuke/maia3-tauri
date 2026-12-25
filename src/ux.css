@@ -459,7 +459,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 
 /* ================= Review on one screen ================= */
 #variationBar #playedLineBtn { display: none; }
-#analyzeTab.analyzed:not(.practicing) :is(#evalLegend, #analyzeControlsPanel, #flaggedHeading, #momentNav, #flaggedList) { display: none !important; }
+#analyzeTab.analyzed:not(.practicing) :is(#analyzeControlsPanel, #flaggedHeading, #momentNav, #flaggedList) { display: none !important; }
 #analyzeTab.analyzed.analyzed.analyzed #evalGraphBox { order: 1; padding: 8px; }
 #analyzeTab.analyzed :is(#evalGraphWrap, #evalGraph) { height: 120px; min-height: 0; }
 #analyzeTab.analyzed #variationBar { order: 2; }
