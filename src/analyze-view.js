@@ -940,7 +940,7 @@ function openingFound() {
 function displayGrade(i) {
   const m = analysis[i];
   const found = loadedGame && openingFound();
-  return found && i < found.plies && ["good", "best", "onlymove"].includes(m.grade) ? "book" : m.grade;
+  return found && i < found.plies && ["good", "best", "onlymove", "brilliant"].includes(m.grade) ? "book" : m.grade;
 }
 
 function moveLabel(i) {

@@ -37,7 +37,7 @@ function evalMoveVisible(m) {
 
 // Indices of moves of grade `g` that the "Grade whose moves" selector currently includes, in play order.
 function gradeMatches(g) {
-  return analysis.reduce((acc, m, i) => { if (m.grade === g && evalMoveVisible(m)) acc.push(i); return acc; }, []);
+  return analysis.reduce((acc, m, i) => { if (displayGrade(i) === g && evalMoveVisible(m)) acc.push(i); return acc; }, []);
 }
 
 function evalCursorPly() {
@@ -164,10 +164,11 @@ function drawEvalGraph() {
   // Drawn last so the dots sit on top.
   for (let i = 0; i < n; i++) {
     const m = analysis[i];
-    const color = EVAL_GRADE_COLORS[m.grade];
+    const grade = displayGrade(i);
+    const color = EVAL_GRADE_COLORS[grade];
     if (!color || !evalMoveVisible(m)) continue;
     const [x, y] = pts[i + 1];
-    const r = EVAL_GRADE_RADIUS[m.grade];
+    const r = EVAL_GRADE_RADIUS[grade];
     const isCurPuzzle = puzzleMode && puzzles[puzzleIndex] === m;
     if (isCurPuzzle || i + 1 === curPly || i + 1 === evalHoverPly) {
       svgEl("circle", { cx: x, cy: y, r: r + 3.5, fill: "none", stroke: "#fff", "stroke-width": 1.5 }, svg);
@@ -175,7 +176,7 @@ function drawEvalGraph() {
     svgEl("circle", { cx: x, cy: y, r, fill: color, stroke: "#16181d", "stroke-width": 1.5 }, svg);
   }
   const curMove = curPly > 0 ? analysis[curPly - 1] : null;
-  if (!curMove || !EVAL_GRADE_COLORS[curMove.grade] || !evalMoveVisible(curMove)) {
+  if (!curMove || !EVAL_GRADE_COLORS[displayGrade(curPly - 1)] || !evalMoveVisible(curMove)) {
     const [x, y] = pts[curPly];
     svgEl("circle", { cx: x, cy: y, r: 3.5, fill: "#fff", stroke: "#5a86f5", "stroke-width": 2 }, svg);
   }

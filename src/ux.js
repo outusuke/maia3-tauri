@@ -576,12 +576,13 @@
     const out = g.sans.map((san, i) => {
       const m = analysis && analysis[i];
       let text = white ? `${num}. ${san}` : needNum ? `${num}... ${san}` : san;
-      if (m && GRADE_NAG[m.grade]) text += ` ${GRADE_NAG[m.grade]}`;
+      const nag = m && GRADE_NAG[displayGrade(i)];
+      if (nag) text += ` ${nag}`;
       const note = [];
       const ev = m && evalTag(m.evalAfterCp, m.mateAfter);
       if (ev) note.push(`[%eval ${ev}]`);
       if (g.clocks) note.push(`[%clk ${clkText(g.clocks[i])}]`);
-      if (m && GRADE_NAG[m.grade] && m.bestMoveSan && m.bestMoveSan !== san) note.push(`Best was ${m.bestMoveSan}.`);
+      if (nag && m.bestMoveSan && m.bestMoveSan !== san) note.push(`Best was ${m.bestMoveSan}.`);
       if (note.length) text += ` { ${note.join(" ")} }`;
       needNum = note.length > 0;
       if (!white) num += 1;
