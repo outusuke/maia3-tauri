@@ -475,4 +475,8 @@ input[type="checkbox"] { accent-color: var(--accent); }
 #variationBar .evalMuted { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 .moveGradeIcon { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; }
 #analyzeTab.analyzed:not(.practicing) .paneEngine { order: 0; flex: none; }
+#analyzeTab.analyzed.analyzed.analyzed:not(.practicing):has(:is(#engEnable, #hiEnable):checked) #variationBar { order: 1; }
+#analyzeTab.analyzed.analyzed.analyzed:not(.practicing):has(:is(#engEnable, #hiEnable):checked) :is(#enginePanel, #humanPanel) { order: 2; }
+#analyzeTab.analyzed.analyzed.analyzed:not(.practicing):has(:is(#engEnable, #hiEnable):checked) #accuracyPanel { order: 3; }
+#analyzeTab.analyzed.analyzed.analyzed:not(.practicing):has(:is(#engEnable, #hiEnable):checked) #evalGraphBox { order: 4; }
 #variationBar { min-height: 0 !important; }
