@@ -9,6 +9,12 @@ function azLastMoveAt(ply) {
   return [m.uci.slice(0, 2), m.uci.slice(2, 4)];
 }
 
+// moves the player has had a go at, so their answer can be shown
+const attemptedMoves = new WeakSet();
+function answerHidden(m) {
+  return Boolean(m.bestMoveUci) && (!isPositiveGrade(m.grade) || Boolean(m.missedChance)) && !attemptedMoves.has(m);
+}
+
 function analysisArrowsAt(ply) {
   const arrows = [];
   if (!analysis || !az.arrowReview.checked) return arrows;
@@ -17,7 +23,7 @@ function analysisArrowsAt(ply) {
   const played = uciToSquares(m.uci);
   if (played && !isPositiveGrade(m.grade)) arrows.push({ from: played[0], to: played[1], brush: "red", opacity: 0.7 });
   const best = uciToSquares(m.bestMoveUci);
-  if (best) arrows.push({ from: best[0], to: best[1], brush: "blue" });
+  if (best && !answerHidden(m)) arrows.push({ from: best[0], to: best[1], brush: "blue" });
   return arrows;
 }
 
@@ -464,7 +470,7 @@ function renderMoveCard() {
     swing.textContent = ` ${evalLabel(m.evalBeforeCp, m.mateBefore)} → ${evalLabel(m.evalAfterCp, m.mateAfter)}`;
     az.variationTitle.append(chip, `${moveLabel(i)} `, name, swing);
 
-    const otherBest = Boolean(m.bestMoveSan) && m.bestMoveSan !== m.san;
+    const otherBest = Boolean(m.bestMoveSan) && m.bestMoveSan !== m.san && !answerHidden(m);
     // the button names the move, so text is only needed when there's no line to play
     if (otherBest && !hasClickableLine(m)) az.variationNote.textContent = `Best was ${m.bestMoveSan}`;
     az.bestLineBtn.textContent = `Show ${m.bestMoveSan}`;

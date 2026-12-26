@@ -25,6 +25,7 @@ function puzzleCurFen() {
 }
 
 function lockPuzzle(puzzle) {
+  attemptedMoves.add(puzzle);
   puzzleLocked = true;
   puzzleSelected = null;
   puzzleLegalTargets = [];
@@ -256,6 +257,7 @@ async function attemptPuzzleMove(from, to) {
   } else {
     az.puzzleFeedback.className = "show wrong";
     puzzleMisses += 1;
+    attemptedMoves.add(puzzle);
     az.puzzleFeedback.textContent = puzzleMisses === 1 ? "Not quite — try again." : `Not quite — try again. (${puzzleMisses} wrong tries)`;
     renderPuzzleBoard(puzzleFlip());
   }
