@@ -474,5 +474,5 @@ input[type="checkbox"] { accent-color: var(--accent); }
 #analyzeTab:not(.analyzed) #reviewHints, #analyzeTab.practicing #reviewHints { display: none; }
 #variationBar .evalMuted { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 .moveGradeIcon { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; }
-#analyzeTab.analyzed #arrowChips { order: 6; }
+#analyzeTab.analyzed:not(.practicing) .paneEngine { order: 0; flex: none; }
 #variationBar { min-height: 0 !important; }
