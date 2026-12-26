@@ -459,7 +459,10 @@ function renderMoveCard() {
     const name = document.createElement("span");
     name.className = gradeClass(grade);
     name.textContent = EVAL_GRADE_NAME[grade];
-    az.variationTitle.append(chip, `${moveLabel(i)} `, name);
+    const swing = document.createElement("span");
+    swing.className = "evalMuted";
+    swing.textContent = ` ${evalLabel(m.evalBeforeCp, m.mateBefore)} → ${evalLabel(m.evalAfterCp, m.mateAfter)}`;
+    az.variationTitle.append(chip, `${moveLabel(i)} `, name, swing);
 
     const otherBest = Boolean(m.bestMoveSan) && m.bestMoveSan !== m.san;
     // the button names the move, so text is only needed when there's no line to play
@@ -819,9 +822,12 @@ function renderAnalyzeMoveList() {
       } else {
         const graded = analysis && analysis[m.ply - 1];
         if (graded && (side === "both" || side === sideToMove(graded.fenBefore))) {
-          const chip = document.createElement("span");
           const shown = displayGrade(m.ply - 1);
-          chip.className = `gradeChip ${gradeClass(shown)}`;
+          // symbols, not just colour, for the moves worth stopping at
+          const notable = !["good", "best", "book"].includes(shown);
+          const chip = document.createElement(notable ? "img" : "span");
+          chip.className = notable ? "moveGradeIcon" : `gradeChip ${gradeClass(shown)}`;
+          if (notable) { chip.src = GRADE_BADGE_ICON[shown]; chip.alt = EVAL_GRADE_NAME[shown]; }
           chip.title = EVAL_GRADE_NAME[shown] ?? shown;
           cell.appendChild(chip);
         }

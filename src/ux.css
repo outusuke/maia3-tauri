@@ -460,13 +460,19 @@ input[type="checkbox"] { accent-color: var(--accent); }
 /* ================= Review on one screen ================= */
 #variationBar #playedLineBtn { display: none; }
 #analyzeTab.analyzed:not(.practicing) :is(#analyzeControlsPanel, #flaggedHeading, #momentNav, #flaggedList) { display: none !important; }
-#analyzeTab.analyzed.analyzed.analyzed #evalGraphBox { order: 1; padding: 8px; }
+#analyzeTab.analyzed.analyzed.analyzed #evalGraphBox { order: 2; padding: 8px; }
 #analyzeTab.analyzed :is(#evalGraphWrap, #evalGraph) { height: 120px; min-height: 0; }
-#analyzeTab.analyzed #variationBar { order: 2; }
-#analyzeTab.analyzed.analyzed.analyzed #moveListPanel { order: 3; }
-#analyzeTab.analyzed #moveListPanel .moveList { max-height: 240px; overflow-y: auto; }
+#analyzeTab.analyzed #variationBar { order: 3; }
+#analyzeTab.analyzed.analyzed.analyzed #moveListPanel { order: 5; }
+#analyzeTab.analyzed #moveListPanel .moveList { max-height: clamp(132px, calc(100vh - 684px), 240px); overflow-y: auto; }
 #analyzeTab.analyzed #az-moves-toggle { display: none; }
 #analyzeTab.analyzed.analyzed.analyzed #flaggedPanel { order: 4; padding: 0; background: none; box-shadow: none; flex: none; }
-#analyzeTab.analyzed.analyzed.analyzed #accuracyPanel { order: 5; }
+#analyzeTab.analyzed.analyzed.analyzed #accuracyPanel { order: 1; flex: none; }
+#analyzeTab.analyzed .statTile { padding: 6px 12px; }
+#analyzeTab.analyzed .statTile b { font-size: 22px; }
+#analyzeTab.analyzed #reviewHints { order: 6; }
+#analyzeTab:not(.analyzed) #reviewHints, #analyzeTab.practicing #reviewHints { display: none; }
+#variationBar .evalMuted { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.moveGradeIcon { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; }
 #analyzeTab.analyzed #arrowChips { order: 6; }
 #variationBar { min-height: 0 !important; }
