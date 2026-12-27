@@ -423,6 +423,7 @@
     if (ready) az.practiceBtn.click();
     else (loadedGame ? az.analyzeStatus : az.loadError).textContent = analysis ? "No mistakes to practice in this game." : "Analyze a game first, then practice its mistakes.";
   });
+  $("tabBtnAnalyze").addEventListener("click", () => { if (puzzleMode) leavePuzzleAtMistake(); });
   wrap("switchTab", { after: syncPracticeNav });
   ["enterPuzzleMode", "exitPuzzleMode"].forEach((n) => wrap(n, { after: syncPracticeNav }));
 
