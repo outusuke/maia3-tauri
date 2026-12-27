@@ -458,6 +458,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 
 /* ================= Review on one screen ================= */
 #variationBar #playedLineBtn { display: none; }
+#variationBar #nextMomentBtn { white-space: nowrap; }
 #gameBarSide, #analyzeTab:not(.practicing) .evalLegendScope { display: none; }
 #analyzeTab.analyzed:not(.practicing) :is(#analyzeControlsPanel, #flaggedHeading, #momentNav, #flaggedList) { display: none !important; }
 #analyzeTab.analyzed.analyzed.analyzed #evalGraphBox { order: 2; padding: 8px; }
