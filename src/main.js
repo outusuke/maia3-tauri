@@ -129,7 +129,7 @@ function restoreAnalyze(a) {
     analysis = a.analysis;
     analysisDepth = a.depth;
     analysisLines = a.lines || 0;
-    az.analyzeStatus.textContent = `Analyzed ${Math.ceil(analysis.length / 2)} moves.`;
+    az.analyzeStatus.textContent = analyzedStatus();
     renderAnalyzeMoveList();
     renderFlaggedList();
     renderAccuracy();

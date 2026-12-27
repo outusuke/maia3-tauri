@@ -777,7 +777,7 @@ az.analyzeBtn.addEventListener("click", async () => {
     analysisDepth = analysisDepthUsed;
     analysisLines = analyzeOpts.lines;
     cacheAnalysis(loadedGame, analysis, analysisDepthUsed, analysisLines);
-    az.analyzeStatus.textContent = `Analyzed ${Math.ceil(analysis.length / 2)} moves.`;
+    az.analyzeStatus.textContent = analyzedStatus();
     renderAnalyzeMoveList();
     renderFlaggedList();
     renderAccuracy();
@@ -959,6 +959,11 @@ function openingNote() {
   }
   // the name table is sparse, so its last hit is not where the players left theory
   return { tag: "Opening", text: `${head} Named through ${moveLabel(found.plies - 1)}.` };
+}
+
+function analyzedStatus(suffix = "") {
+  const found = loadedGame && openingFound();
+  return found ? `${found.name} (${found.eco})` : `Analyzed ${Math.ceil(analysis.length / 2)} moves${suffix}.`;
 }
 
 function renderReviewHints() {
