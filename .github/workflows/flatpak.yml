@@ -14,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install chess==1.11.2
       - name: Fetch ONNX Runtime, Stockfish and the Maia models
         env:
           GH_TOKEN: ${{ github.token }}
@@ -26,6 +30,10 @@ jobs:
             src-tauri/resources/models/*.onnx
             src-tauri/resources/ort/*
             src-tauri/resources/stockfish/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: opening-theory
+          path: src/opening-theory.js
   build:
     needs: assets
     name: "Build Flatpak"
@@ -39,6 +47,10 @@ jobs:
         with:
           name: bundled-assets
           path: src-tauri/resources
+      - uses: actions/download-artifact@v8
+        with:
+          name: opening-theory
+          path: src
       - name: Build Flatpak
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:

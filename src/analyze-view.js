@@ -940,7 +940,7 @@ function openingFound() {
 function displayGrade(i) {
   const m = analysis[i];
   const found = loadedGame && openingFound();
-  return found && i < found.plies && ["good", "best", "onlymove", "brilliant"].includes(m.grade) ? "book" : m.grade;
+  return found && i < found.book && ["good", "best", "onlymove", "brilliant"].includes(m.grade) ? "book" : m.grade;
 }
 
 function moveLabel(i) {
@@ -951,11 +951,11 @@ function openingNote() {
   const found = openingFound();
   if (!found) return null;
   const head = `${found.name} (${found.eco}).`;
-  const exit = analysis[found.plies];
+  const exit = analysis[found.book];
   if (!exit) return { tag: "Opening", text: `${head} The whole game stayed in book.` };
   if (["inaccuracy", "mistake", "blunder"].includes(exit.grade)) {
     const side = sideToMove(exit.fenBefore) === "white" ? "White" : "Black";
-    return { tag: "Opening", text: `${head} ${side} left theory with ${moveLabel(found.plies)} (${exit.grade}).` };
+    return { tag: "Opening", text: `${head} ${side} left theory with ${moveLabel(found.book)} (${exit.grade}).` };
   }
   // the name table is sparse, so its last hit is not where the players left theory
   return { tag: "Opening", text: `${head} Named through ${moveLabel(found.plies - 1)}.` };

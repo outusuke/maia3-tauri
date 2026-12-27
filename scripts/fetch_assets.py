@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Pulls everything the desktop build bundles: ONNX Runtime, the Maia models and the Stockfish binary.
 
-usage: fetch_assets.py [--ort] [--stockfish] [--models ID ...]   (no flags = all three)
+usage: fetch_assets.py [--ort] [--stockfish] [--openings] [--models ID ...]   (no flags = all four)
 Models come from the "models" release; gh needs GH_TOKEN, set automatically in Actions.
 """
 import argparse
+import csv
 import hashlib
 import io
 import json
@@ -23,6 +24,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / "src-tauri" / "resources" / "models"
 ORT_DIR = ROOT / "src-tauri" / "resources" / "ort"
 SF_DIR = ROOT / "src-tauri" / "resources" / "stockfish"
+
+OPENINGS_JS = ROOT / "src" / "openings.js"
+THEORY_JS = ROOT / "src" / "opening-theory.js"
+OPENINGS_COMMIT = "48a8c0e733facfdc9a3723fe882e51ec28014074"
 
 ORT_VERSION = os.environ.get("ORT_VERSION", "1.32.0")
 SF_TAG = os.environ.get("STOCKFISH_TAG")
@@ -163,14 +168,39 @@ def fetch_stockfish() -> None:
     print("stockfish:", sorted(f.name for f in SF_DIR.iterdir()))
 
 
+def fetch_openings() -> None:
+    try:
+        import chess
+        import chess.pgn
+    except ImportError:
+        sys.exit("opening theory needs python-chess: pip install chess==1.11.2")
+
+    key = lambda board: " ".join(board.fen().split()[:3])
+    named = {line.split("|")[2] for line in OPENINGS_JS.read_text(encoding="utf-8").split("`")[1].split("\n")}
+    seen = set()
+    for volume in "abcde":
+        data = get(f"https://raw.githubusercontent.com/lichess-org/chess-openings/{OPENINGS_COMMIT}/{volume}.tsv")
+        for row in csv.DictReader(io.StringIO(data.decode("utf-8")), delimiter="\t"):
+            board = chess.Board()
+            for move in chess.pgn.read_game(io.StringIO(row["pgn"])).mainline_moves():
+                board.push(move)
+                seen.add(key(board))
+    through = "\n".join(sorted(seen - named))
+    THEORY_JS.write_text(f"const OPENING_THROUGH = `{through}`;\n", encoding="utf-8", newline="\n")
+    print(f"openings: {len(seen - named)} unnamed theory positions")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ort", action="store_true")
     ap.add_argument("--stockfish", action="store_true")
+    ap.add_argument("--openings", action="store_true")
     ap.add_argument("--models", nargs="*")
     args = ap.parse_args()
-    everything = not (args.ort or args.stockfish or args.models is not None)
+    everything = not (args.ort or args.stockfish or args.openings or args.models is not None)
 
+    if args.openings or everything:
+        fetch_openings()
     if args.ort or everything:
         fetch_ort()
     if args.stockfish or everything:

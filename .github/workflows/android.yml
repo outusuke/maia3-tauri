@@ -43,6 +43,13 @@ jobs:
       - name: Apply VERSION
         run: python3 scripts/set_version.py
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install chess==1.11.2
+      - name: Generate opening theory
+        run: python3 scripts/fetch_assets.py --openings
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

@@ -2,7 +2,7 @@
 
 ## assets
 
-`scripts/fetch_assets.py` fills `src-tauri/resources/{models,ort,stockfish}/` (all gitignored).
+`scripts/fetch_assets.py` fills `src-tauri/resources/{models,ort,stockfish}/` (all gitignored). It also writes `src/opening-theory.js` from a pinned lichess-org/chess-openings commit, which needs `pip install chess==1.11.2`.
 
 ```sh
 python3 scripts/fetch_assets.py --models maia3-5m maia3-23m   # pick other models

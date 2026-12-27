@@ -29,6 +29,10 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
             libayatana-appindicator3-dev librsvg2-dev patchelf file
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install chess==1.11.2
       - name: Fetch ONNX Runtime, Stockfish and the Maia models
         env:
           GH_TOKEN: ${{ github.token }}
