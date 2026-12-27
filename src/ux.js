@@ -531,6 +531,10 @@
   });
   function syncMoments() {
     const plies = keyPlies();
+    const card = $("nextMomentBtn"), later = plies.some((p) => p > azViewPly);
+    card.hidden = !plies.some((p) => p !== azViewPly);
+    card.textContent = later ? "Next ›" : "First mistake ↺";
+    card.title = later ? "Next mistake (J)" : "Back to the first mistake (J)";
     momentNav.hidden = plies.length === 0;
     if (momentNav.hidden) return;
     const at = plies.indexOf(azViewPly);
@@ -540,7 +544,7 @@
   }
   function stepMoment(dir) {
     const plies = keyPlies();
-    const target = dir > 0 ? plies.find((p) => p > azViewPly) : plies.filter((p) => p < azViewPly).pop();
+    const target = dir > 0 ? (plies.find((p) => p > azViewPly) ?? plies[0]) : plies.filter((p) => p < azViewPly).pop();
     if (target !== undefined) azGoToPly(target);
   }
   momentPrev.addEventListener("click", () => stepMoment(-1));
