@@ -947,20 +947,6 @@ function moveLabel(i) {
   return `${Math.floor(i / 2) + 1}${i % 2 === 0 ? "." : "..."} ${analysis[i].san}`;
 }
 
-function openingNote() {
-  const found = openingFound();
-  if (!found) return null;
-  const head = `${found.name} (${found.eco}).`;
-  const exit = analysis[found.book];
-  if (!exit) return { tag: "Opening", text: `${head} The whole game stayed in book.` };
-  if (["inaccuracy", "mistake", "blunder"].includes(exit.grade)) {
-    const side = sideToMove(exit.fenBefore) === "white" ? "White" : "Black";
-    return { tag: "Opening", text: `${head} ${side} left theory with ${moveLabel(found.book)} (${exit.grade}).` };
-  }
-  // the name table is sparse, so its last hit is not where the players left theory
-  return { tag: "Opening", text: `${head} Named through ${moveLabel(found.plies - 1)}.` };
-}
-
 function analyzedStatus(suffix = "") {
   const found = loadedGame && openingFound();
   return found ? `${found.name} (${found.eco})` : `Analyzed ${Math.ceil(analysis.length / 2)} moves${suffix}.`;
@@ -968,7 +954,7 @@ function analyzedStatus(suffix = "") {
 
 function renderReviewHints() {
   az.reviewHints.textContent = "";
-  for (const { tag, text } of [openingNote(), ...timeSummary()].filter(Boolean)) {
+  for (const { tag, text } of timeSummary().filter(Boolean)) {
     const note = document.createElement("div");
     note.className = "reviewNote";
     const label = document.createElement("span");
