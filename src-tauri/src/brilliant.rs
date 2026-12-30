@@ -758,7 +758,7 @@ fn point_loss_is_best(prev: Eval, cur: Eval) -> bool {
         }
         (true, false) => false,
         (false, true) => cur.value > 0,
-        (false, false) => (expected_points(prev.value) - expected_points(cur.value)).max(0.0) < 0.01,
+        (false, false) => (expected_points(prev.value) - expected_points(cur.value)).max(0.0) < 0.03,
     }
 }
 
@@ -849,4 +849,22 @@ pub(crate) fn is_brilliant(input: &BrilliantInput) -> bool {
     }
 
     !unsafe_now.is_empty()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn near_best_exchange_sacrifice_is_brilliant() {
+        let cp = |value| Eval { mate: false, value };
+        assert!(is_brilliant(&BrilliantInput {
+            fen_before: "7r/Q3n1p1/p2pk2r/1p1b1p2/4pP1P/6P1/P1P5/3RR1K1 w - - 0 30",
+            uci: "d1d5",
+            top_move_played: false,
+            prev_top: cp(298),
+            prev_second: Some(cp(293)),
+            current: cp(268),
+        }));
+    }
 }
