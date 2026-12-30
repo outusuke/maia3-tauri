@@ -427,7 +427,7 @@ az.puzzleAnalyzeBtn.addEventListener("click", () => {
     eng.arrows.dispatchEvent(new Event("change"));
   }
 });
-az.practiceResumeBtn.addEventListener("click", resumePractice);
+az.practiceResumeBtn.addEventListener("click", () => resumePractice());
 az.puzzleRestartBtn.addEventListener("click", enterPuzzleMode);
 az.puzzleRetryBtn.addEventListener("click", () => {
   puzzles = puzzles.filter(puzzleMissed);

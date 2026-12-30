@@ -526,3 +526,6 @@ input[type="checkbox"] { accent-color: var(--accent); }
   #analyzeTab .evalBar span { top: 0; bottom: auto; left: auto; right: 4px; line-height: 12px; writing-mode: horizontal-tb; transform: none; }
 }
 #variationBar .variationActions button.small { white-space: nowrap; }
+
+/* outranks the minimal theme rule that showed the bar while hidden */
+:root[data-theme] .evalBar[hidden] { display: none; }
