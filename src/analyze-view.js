@@ -474,7 +474,7 @@ function renderMoveCard() {
     // the move is only spelled out when there is no line to play
     if (otherBest && !hasClickableLine(m)) az.variationNote.textContent = `Best was ${m.bestMoveSan}`;
     az.bestLineBtn.textContent = "Show answer";
-    az.bestLineBtn.hidden = !otherBest || !hasClickableLine(m);
+    az.bestLineBtn.hidden = !m.bestMoveSan || m.bestMoveSan === m.san || !hasClickableLine(m);
     az.bestLineBtn.classList.toggle("active", Boolean(variation && !variation.played));
     az.playedLineBtn.hidden = !hasPlayedLine(m);
     az.playedLineBtn.textContent = "See reply";

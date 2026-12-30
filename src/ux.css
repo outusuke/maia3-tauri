@@ -525,3 +525,4 @@ input[type="checkbox"] { accent-color: var(--accent); }
   #analyzeTab .evalBar b { top: 0; bottom: 0; right: auto; height: auto; width: var(--share, 50%); transition: width .4s; }
   #analyzeTab .evalBar span { top: 0; bottom: auto; left: auto; right: 4px; line-height: 12px; writing-mode: horizontal-tb; transform: none; }
 }
+#variationBar .variationActions button.small { white-space: nowrap; }
