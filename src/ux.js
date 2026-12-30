@@ -512,19 +512,31 @@
   }, true);
   wrap("loadAnalysisGame", { after: syncEst });
 
-  const evalBar = $("evalBar"), evalFill = $("evalBarFill"), evalNum = $("evalBarNum");
+  const evalBar = $("evalBar"), evalNum = $("evalBarNum");
   function syncEvalBar() {
-    // the bar follows the reviewed move, so during practice it would show an unrelated eval
-    evalBar.hidden = puzzleMode || !analysis || analysis.length === 0;
+    const live = engLive && engLive.key === fenKey(analyzeView().fen) ? engLive.lines[0] : null;
+    // hidden in practice so it can't give the answer away
+    evalBar.hidden = puzzleMode || !(analysis?.length || (eng.enable.checked && loadedGame));
     if (evalBar.hidden) return;
-    const ply = Math.min(azViewPly, analysis.length);
-    const [rawCp, rawMate] = ply === 0
-      ? [analysis[0].evalBeforeCp, analysis[0].mateBefore]
-      : [analysis[ply - 1].evalAfterCp, analysis[ply - 1].mateAfter];
-    const cp = evalWhiteCp(rawCp, rawMate);
-    evalNum.textContent = evalLabel(rawCp, rawMate);
-    evalBar.title = `Evaluation ${evalNum.textContent}`;
-    evalFill.style.height = `${evalWinPct(cp)}%`;
+    let cp = null, label = "";
+    if (variation || !analysis?.length) {
+      if (live) {
+        cp = evalWhiteCp(live.scoreCp, live.mate);
+        label = formatEngineEval(live);
+      }
+    } else {
+      const ply = Math.min(azViewPly, analysis.length);
+      const [rawCp, rawMate] = ply === 0
+        ? [analysis[0].evalBeforeCp, analysis[0].mateBefore]
+        : [analysis[ply - 1].evalAfterCp, analysis[ply - 1].mateAfter];
+      cp = evalWhiteCp(rawCp, rawMate);
+      label = evalLabel(rawCp, rawMate);
+    }
+    // no score for this line yet: keep the last fill, dimmed
+    evalBar.classList.toggle("stale", cp === null);
+    if (cp !== null) evalBar.style.setProperty("--share", `${evalWinPct(cp)}%`);
+    evalNum.textContent = label;
+    evalBar.title = label ? `Evaluation ${label}` : "Turn on Stockfish to evaluate this line";
     evalBar.classList.toggle("flipped", azFlipped);
   }
   ["renderAnalyzeBoard", "renderAccuracy", "loadAnalysisGame", "enterPuzzleMode", "exitPuzzleMode", "resumePractice"]
