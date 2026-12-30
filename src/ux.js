@@ -440,14 +440,6 @@
     barPractice.hidden = az.practiceBtn.style.display === "none";
     barPractice.disabled = az.practiceBtn.disabled;
   }).observe(az.practiceBtn, { attributes: true, attributeFilter: ["style", "disabled"] });
-  // moving the button itself keeps its handler and "Copied" feedback
-  const barCopy = $("gameBarCopy"), narrow = matchMedia("(max-width: 759px)");
-  const placeCopy = () => {
-    (narrow.matches ? $("moveListPanel") : barPractice).after(barCopy);
-    barCopy.classList.toggle("moved", narrow.matches);
-  };
-  narrow.addEventListener("change", placeCopy);
-  placeCopy();
   $("gameBarRerun").addEventListener("click", () => {
     if (analyzingGame) return;
     // the saved result stays until the new run finishes, so cancelling loses nothing

@@ -530,14 +530,20 @@ input[type="checkbox"] { accent-color: var(--accent); }
 /* outranks the minimal theme rule that showed the bar while hidden */
 :root[data-theme] .evalBar[hidden] { display: none; }
 
-/* on phones Practice takes the top row and Copy PGN moves down */
+/* phones have no Practice tab, so it sits in the top row */
 #gameBarPractice { display: none; }
 @media (max-width: 759px) {
   #gameBarPractice:not([hidden]) { display: inline-block; background: var(--accent); color: var(--on-accent); font-weight: 700; }
   #analyzeTab #practiceBtn { display: none !important; }
-  #gameBarCopy.moved { order: 9; flex: none; min-height: 44px; }
-  #analyzeTab:is(:not(.hasGame), .practicing) #gameBarCopy.moved { display: none; }
+  /* four buttons have to share one row down to 360px */
+  #gameBar { column-gap: 6px; }
+  #gameBar > button.small { flex: 1 0 auto; min-height: 44px; padding-inline: 6px; white-space: nowrap; }
 }
 
 /* every step is done by now, and the buttons below already cover them */
 #analyzeTab.analyzed .stepper { display: none; }
+
+@media (max-width: 379px) {
+  #gameBar { column-gap: 4px; }
+  #gameBar > button.small { padding-inline: 3px; font-size: 12px; }
+}
