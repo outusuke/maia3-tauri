@@ -95,6 +95,8 @@ impl Default for AnalysisConfig {
 
 // kept short because the cached analysis lives in localStorage
 const PLAYED_LINE_PLIES: usize = 6;
+const SACRIFICE_DEPTH: u32 = 18;
+const SACRIFICE_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// Stand-in magnitude so mate scores compare sensibly against centipawns.
 const MATE_CP_MAGNITUDE: i32 = 100_000;
@@ -182,6 +184,38 @@ fn search(
     Ok(lines)
 }
 
+fn passes_deep_check(
+    engine: &mut Engine,
+    cache: &mut SearchCache,
+    fen_before: &str,
+    board_after: &Board,
+    uci: &str,
+    config: &AnalysisConfig,
+) -> Result<bool, String> {
+    let lines = search(engine, cache, fen_before, config)?;
+    let Some(best) = lines.iter().find(|l| l.multipv == 1) else {
+        return Ok(false);
+    };
+    let top_move_played = best.pv.first().map(|m| m.as_str()) == Some(uci);
+    let current = if top_move_played {
+        to_eval(best.score_cp, best.mate, 1)
+    } else {
+        let after = search(engine, cache, &format!("{board_after}"), config)?;
+        let Some(reply) = after.iter().find(|l| l.multipv == 1) else {
+            return Ok(false);
+        };
+        to_eval(reply.score_cp, reply.mate, -1)
+    };
+    Ok(is_brilliant(&BrilliantInput {
+        fen_before,
+        uci,
+        top_move_played,
+        prev_top: to_eval(best.score_cp, best.mate, 1),
+        prev_second: lines.iter().find(|l| l.multipv == 2).map(|l| to_eval(l.score_cp, l.mate, 1)),
+        current,
+    }))
+}
+
 /// Reuses the top-line search for the played move's eval when it matches; otherwise searches the position after it,
 /// and that search doubles as the next move's before-position search.
 pub fn analyze_game(
@@ -231,8 +265,8 @@ pub fn analyze_game(
         let played_is_best = best.pv.first().map(|m| m.as_str()) == Some(uci.as_str());
 
         // Scores from the mover's perspective; the after-move search reports the opponent's.
-        let (played_effective, played_eval, played_pv) = if played_is_best {
-            (best_effective, to_eval(best.score_cp, best.mate, 1), Vec::new())
+        let (played_effective, played_pv) = if played_is_best {
+            (best_effective, Vec::new())
         } else {
             let after_fen = format!("{board_after}");
             let after_lines = search(engine, cache, &after_fen, config)?;
@@ -242,7 +276,6 @@ pub fn analyze_game(
                 .ok_or("engine returned no line for the played move")?;
             let scored = (
                 -effective_cp(after_best.score_cp, after_best.mate),
-                to_eval(after_best.score_cp, after_best.mate, -1),
                 after_best.pv.clone(),
             );
             carried = Some(after_lines);
@@ -285,18 +318,17 @@ pub fn analyze_game(
             grade = MoveGrade::Best;
         }
 
-        let second_eval = second.map(|l| to_eval(l.score_cp, l.mate, 1));
         // Either check alone over-awards brilliants compared to chess.com.
-        if is_brilliant(&BrilliantInput {
-            fen_before: &fen_before,
-            uci,
-            top_move_played: played_is_best,
-            prev_top: to_eval(best.score_cp, best.mate, 1),
-            prev_second: second_eval,
-            current: played_eval,
-        }) && is_sacrifice(&board, &board_after)
-        {
-            grade = MoveGrade::Brilliant;
+        if loss < config.inaccuracy_wc && is_sacrifice(&board, &board_after) {
+            // shallow scores are too noisy here, so only sacrifices get a deeper look
+            let deep = AnalysisConfig {
+                depth: config.depth.max(SACRIFICE_DEPTH),
+                move_timeout: config.move_timeout.max(SACRIFICE_TIMEOUT),
+                ..config.clone()
+            };
+            if passes_deep_check(engine, cache, &fen_before, &board_after, uci, &deep)? {
+                grade = MoveGrade::Brilliant;
+            }
         }
 
         let eval_before_cp = best.score_cp.map(|cp| flip_if_black(cp, side_to_move));
