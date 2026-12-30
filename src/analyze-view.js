@@ -638,7 +638,7 @@ function orientAnalyzeBoardForSide() {
   else if (side === "black") azFlipped = true;
 }
 
-function loadAnalysisGame(game) {
+function loadAnalysisGame(game, useSaved = true) {
   loadedGame = game;
   azFlippedByUser = false;
   hiResetForGame();
@@ -662,7 +662,7 @@ function loadAnalysisGame(game) {
   renderAnalyzeBoard();
   drawEvalGraph();
   exitPuzzleMode();
-  applyCachedAnalysis(game);
+  if (useSaved) applyCachedAnalysis(game);
 }
 
 [az.loadPanel, az.controlsPanel].forEach((panel) => {
@@ -788,6 +788,7 @@ az.analyzeBtn.addEventListener("click", async () => {
     if (!puzzleMode) openAtFirstMistake();
   } catch (err) {
     az.analyzeStatus.textContent = String(err) === "cancelled" ? "Analysis cancelled." : "Analysis failed: " + err;
+    applyCachedAnalysis(loadedGame);
   } finally {
     clearInterval(poll);
     analyzingGame = false;

@@ -434,6 +434,12 @@
     az.loadPanel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   $("gameBarLoad").addEventListener("click", showLoader);
+  $("gameBarRerun").addEventListener("click", () => {
+    if (analyzingGame) return;
+    // the saved result stays until the new run finishes, so cancelling loses nothing
+    loadAnalysisGame(loadedGame, false);
+    az.analyzeBtn.click();
+  });
 
   const drop = $("pgnDrop"), fileIn = $("pgnFile");
   async function readPgnFile(file) {

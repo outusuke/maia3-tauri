@@ -258,6 +258,7 @@ body.noGame .sheetClose { display: none; }
 .gameBarSide:empty { display: none; }
 .gameBarSide .setRow { margin: 0; }
 .gameBar[hidden], #analyzeTab.practicing .gameBar { display: none; }
+#analyzeTab:not(.analyzed) #gameBarRerun { display: none; }
 .gameBarTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--muted); }
 #analyzeTab.hasGame #loadPanel.collapsed, #analyzeTab.hasGame #recentPanel.collapsed { display: none; }
 
