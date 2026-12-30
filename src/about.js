@@ -58,6 +58,7 @@ function closeAbout() {
 
 for (const btn of document.querySelectorAll(".aboutOpen")) btn.addEventListener("click", openAbout);
 aboutClose.addEventListener("click", closeAbout);
+document.getElementById("about-x").addEventListener("click", closeAbout);
 aboutOverlay.addEventListener("click", (e) => { if (e.target === aboutOverlay) closeAbout(); });
 
 // capture phase so the board shortcuts (arrows, F, U) don't fire behind the dialog
