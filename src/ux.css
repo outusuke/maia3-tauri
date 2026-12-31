@@ -566,4 +566,20 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .varLine .varMove.current { background: var(--accent); color: var(--on-accent); }
 .varLine .varDelete { margin-left: auto; color: var(--muted); }
 .varLine button:focus-visible { outline: 2px solid var(--accent); }
-@media (max-width: 759px) { .movesPanel:not(.open) .varLine { flex-wrap: nowrap; margin: 0 0 0 4px; } }
+
+/* the move list shows every line, so the card doesn't repeat it */
+#variationBar #variationLine { display: none; }
+:root[data-theme] #analyzeTab.analyzed #moveListPanel { order: 1; }
+/* the move card stays right under the list */
+:root[data-theme] #analyzeTab.analyzed #variationBar { order: 2 !important; }
+:root[data-theme] #analyzeTab.analyzed #evalGraphBox { order: 3; }
+
+@media (max-width: 759px) {
+  :root[data-theme] #analyzeTab.analyzed #moveListPanel { order: -4; }
+  :root[data-theme] #analyzeTab.analyzed #variationBar { order: -3 !important; }
+  #analyzeTab #moveListPanel .moveList { display: block; flex: 1; max-height: clamp(90px, calc(100dvh - 710px), 150px) !important; overflow: hidden auto; }
+  #analyzeTab #moveListPanel .move-row { display: grid; grid-template-columns: 38px 1fr 1fr; padding: 1px 4px; }
+  #analyzeTab #moveListPanel .movesToggle { display: none; }
+  :root[data-theme] #analyzeTab #variationBar { padding-block: 6px; }
+  :root[data-theme] #analyzeTab #variationBar .variationHead { font-size: 13px; }
+}
