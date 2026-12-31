@@ -156,6 +156,28 @@ els.pauseBtn.addEventListener("click", () => {
   if (!isGameOver()) setStatus(statusBanner());
   updateControls();
 });
+// Android drops the lock whenever the app is hidden, so it is re-requested on return
+let wakeLock = null;
+let wakeLockPending = false;
+async function syncWakeLock() {
+  const wanted = selfPlay && gameStarted && !selfPlayPaused && !isGameOver() && !document.hidden;
+  if (!wanted) {
+    wakeLock?.release().catch(() => {});
+    wakeLock = null;
+    return;
+  }
+  if ((wakeLock && !wakeLock.released) || wakeLockPending || !navigator.wakeLock) return;
+  wakeLockPending = true;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+  } catch (err) {
+    console.warn("Could not keep the screen on:", err);
+  }
+  wakeLockPending = false;
+  // the game may have been paused or ended while the request was in flight
+  if (wakeLock) syncWakeLock();
+}
+document.addEventListener("visibilitychange", syncWakeLock);
 function syncPauseBtn() { els.pauseBtn.textContent = selfPlayPaused ? "Resume" : "Pause"; }
 els.clearFenBtn.addEventListener("click", () => { els.startFenInput.value = ""; hideFenError(); updateAdvancedSummary(); });
 els.undoBtn.addEventListener("click", doUndo);
@@ -284,6 +306,7 @@ async function tickClock() {
   clock.last = clockNow();
   state = { ...state, status: "timeout", winner: clock.turn === "white" ? "black" : "white" };
   gameStarted = false;
+  syncWakeLock();
   clearInterval(clockTimer);
   await invoke("stop_engine").catch(() => {});
   renderPlayBoard();
@@ -593,6 +616,7 @@ function findKingInCheckSquare(board, turnColor) {
 let gameOverHandled = false;
 
 function updateControls() {
+  syncWakeLock();
   if (isGameOver()) {
     if (!gameOverHandled) {
       saveRecentGame();
