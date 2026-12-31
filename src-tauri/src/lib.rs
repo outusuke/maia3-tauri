@@ -513,6 +513,22 @@ fn engine_move(app: AppHandle, state: State<AppState>, clock: Option<timing::Clo
     Ok(gs)
 }
 
+// reuses the loaded opponent engine, so judging a draw costs one extra inference
+#[tauri::command(async)]
+fn position_value(app: AppHandle, state: State<AppState>, rating: u32) -> Result<f64, String> {
+    let (start_fen, moves) = {
+        let game = state.game.lock().unwrap_or_else(PoisonError::into_inner);
+        let (start_fen, moves) = game.uci_history();
+        (start_fen.to_string(), moves.to_vec())
+    };
+    let mut slot = state.engine.lock().unwrap_or_else(PoisonError::into_inner);
+    revive_engine(&app, state.inner(), &mut slot)?;
+    let eng = slot.as_mut().ok_or("engine not running")?;
+    let insights = eng.maia_insights(&start_fen, &moves, &[rating], Duration::from_secs(10))?;
+    touch(&state.engine_last_used);
+    insights.win_prob.first().copied().ok_or_else(|| "no evaluation".into())
+}
+
 #[tauri::command]
 fn undo_move(state: State<AppState>) -> Result<GameState, String> {
     let mut game = state.game.lock().unwrap_or_else(PoisonError::into_inner);
@@ -822,6 +838,7 @@ pub fn run() {
             suspend_engines,
             resume_engines,
             engine_move,
+            position_value,
             start_stockfish,
             stockfish_running,
             engine_lines,

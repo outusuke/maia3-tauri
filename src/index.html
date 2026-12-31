@@ -124,9 +124,15 @@
             <ol id="move-list" class="moveList"></ol>
             <button type="button" id="moves-toggle" class="movesToggle" aria-expanded="false" aria-label="Show all moves"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
           </div>
+          <div class="offerBar" id="offer-bar" role="status" hidden>
+            <span id="offer-text"></span>
+            <button type="button" class="small" id="offer-yes">Accept</button>
+            <button type="button" class="small" id="offer-no">Decline</button>
+          </div>
           <div class="actions">
             <button class="small" id="undo-btn" title="Undo (U)">Undo</button>
             <button class="small" id="pause-btn" title="Pause or resume (Space)" hidden>Pause</button>
+            <button class="small" id="draw-btn" title="Offer a draw">Draw</button>
             <button class="small danger" id="resign-btn">Resign</button>
             <button class="small" id="copy-pgn-btn" title="Copy this game as a PGN">PGN</button>
             <button class="primary" id="analyze-this-btn" title="Open this game in Review">Review game</button>

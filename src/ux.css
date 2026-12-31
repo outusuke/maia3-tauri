@@ -364,13 +364,14 @@ body.noGame .sheetClose { display: none; }
   :root[data-theme="minimal"] .move-san { padding: 6px 10px; border-radius: 8px; }
   :root[data-theme="minimal"] #move-list { max-height: 300px; overflow-y: auto; }
   :root[data-theme="minimal"] #moves-panel > .actions {
-    position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; padding: 0; background: none;
+    position: static; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 0; padding: 0; background: none;
   }
   :root[data-theme="minimal"] #moves-panel > .actions .small { min-height: 64px; flex-direction: column; display: flex; align-items: center; justify-content: center; gap: 2px; background: var(--panel-bg-2); color: var(--muted); font-size: 12px; }
   :root[data-theme="minimal"] #moves-panel > .actions .small::before { font-size: 18px; color: var(--text); }
   :root[data-theme="minimal"] #moves-panel > .actions .small.danger { color: var(--muted); }
   :root[data-theme="minimal"] #undo-btn::before { content: "\21b6"; }
   :root[data-theme="minimal"] #resign-btn::before { content: "\2691"; }
+  :root[data-theme="minimal"] #draw-btn::before { content: "\00BD"; }
   :root[data-theme="minimal"] #copy-pgn-btn::before { content: "\2398"; }
   :root[data-theme="minimal"] #moves-panel > .actions #analyze-this-btn { grid-column: 1 / -1; min-height: 52px; }
   :root[data-theme="minimal"] #moves-panel > .actions #new-game-btn { grid-column: 1 / -1; min-height: 36px; background: none; color: var(--muted); font-weight: 400; }
@@ -501,11 +502,11 @@ input[type="checkbox"] { accent-color: var(--accent); }
 
 /* two short rows on phones, so the move list isn't covered */
 @media (max-width: 759px) and (min-height: 521px) {
-  :root[data-theme] #moves-panel > .actions { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-  :root[data-theme] #moves-panel > .actions .small { grid-column: span 2; flex-direction: row; min-height: 44px; }
+  :root[data-theme] #moves-panel > .actions { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  :root[data-theme] #moves-panel > .actions .small { grid-column: span 3; flex-direction: row; min-height: 44px; }
   :root[data-theme] #moves-panel > .actions .small::before { content: none; }
-  :root[data-theme] #moves-panel > .actions #analyze-this-btn { grid-column: span 4; min-height: 44px; }
-  :root[data-theme] #moves-panel > .actions #new-game-btn { grid-column: span 2; min-height: 44px; }
+  :root[data-theme] #moves-panel > .actions #analyze-this-btn { grid-column: span 8; min-height: 44px; }
+  :root[data-theme] #moves-panel > .actions #new-game-btn { grid-column: span 4; min-height: 44px; }
 }
 
 /* the wood theme's frame leaves less height for the move list */
@@ -546,4 +547,14 @@ input[type="checkbox"] { accent-color: var(--accent); }
 @media (max-width: 379px) {
   #gameBar { column-gap: 4px; }
   #gameBar > button.small { padding-inline: 3px; font-size: 12px; }
+}
+
+.offerBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 12px; }
+.offerBar[hidden] { display: none; }
+.offerBar span { flex: 1 1 100%; font-weight: 600; }
+.offerBar button { flex: 1; min-height: 44px; }
+
+/* the move panel is too short on phones, so the offer floats above the tab bar */
+@media (max-width: 759px) {
+  .offerBar { position: fixed; left: 8px; right: 8px; bottom: 72px; z-index: 30; margin: 0; background: var(--panel-bg); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 }

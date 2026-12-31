@@ -66,7 +66,7 @@
     if (/^(Could not|Engine error|Move rejected|Fix the|Stockfish)/.test(t)) return "error";
     if (/^Your move/.test(t)) return "yours";
     if (/thinking|^Starting Maia|^Loading/.test(t)) return "thinking";
-    if (/^(Checkmate|Draw|You resigned|Time out)/.test(t)) return "over";
+    if (/^(Checkmate|Draw|You resigned|Maia-3 resigned|Time out)/.test(t)) return "over";
     return "";
   }
   wrap("setStatus", {
@@ -168,7 +168,8 @@
       title = won ? "You won!" : "Maia won";
       text = won ? "Checkmate. Nicely played." : "Checkmate. Review the game to see where it turned.";
     } else if (state.status === "resigned") {
-      outcome = "loss"; title = "You resigned"; text = "Review the game to see what happened.";
+      const won = state.winner === playerColor;
+      outcome = won ? "win" : "loss"; title = won ? "You won!" : "You resigned"; text = won ? "Maia resigned." : "Review the game to see what happened.";
     } else if (state.status === "timeout") {
       const won = state.winner === playerColor;
       outcome = won ? "win" : "loss"; title = won ? "You won on time" : "Out of time"; text = won ? "Maia ran out of time." : "Your clock ran out.";
@@ -270,6 +271,7 @@
     document.body.classList.toggle("noGame", !hasGame);
     els.resignBtn.disabled = !gameStarted || isGameOver();
     els.resignBtn.hidden = selfPlay;
+    els.drawBtn.hidden = selfPlay;
     els.pauseBtn.hidden = !selfPlay;
     els.pauseBtn.disabled = !gameStarted || isGameOver();
     startCard.hidden = hasGame || sheetIsOpen();

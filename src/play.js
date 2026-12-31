@@ -6,6 +6,11 @@ const els = {
   startBtn: document.getElementById("start-btn"),
   flipBtn: document.getElementById("flip-btn"),
   resignBtn: document.getElementById("resign-btn"),
+  drawBtn: document.getElementById("draw-btn"),
+  offerBar: document.getElementById("offer-bar"),
+  offerText: document.getElementById("offer-text"),
+  offerYes: document.getElementById("offer-yes"),
+  offerNo: document.getElementById("offer-no"),
   analyzeThisBtn: document.getElementById("analyze-this-btn"),
   sideSelect: document.getElementById("side-select"),
   timeSelect: document.getElementById("time-select"),
@@ -426,6 +431,7 @@ async function startGame() {
     selfPlayRun += 1;
     selfPlay = chosen === "selfplay";
     selfPlayPaused = false;
+    resetOffers();
     syncPauseBtn();
     playerColor = selfPlay ? "white" : chosen === "random" ? (Math.random() < 0.5 ? "white" : "black") : chosen;
     flipped = playerColor === "black";
@@ -486,6 +492,87 @@ async function resign() {
   setStatus("You resigned.");
 }
 
+const DRAW_MIN_PLIES = 40;
+let offer = null;
+let lostTurns = 0;
+let levelTurns = 0;
+let lastDrawOfferPly = 0;
+
+function resetOffers() {
+  clearOffer();
+  lostTurns = 0;
+  levelTurns = 0;
+  lastDrawOfferPly = 0;
+}
+
+function clearOffer() {
+  offer = null;
+  els.offerBar.hidden = true;
+}
+
+// Maia's expected score, asked on the player's turn
+async function botScore() {
+  const botColor = playerColor === "white" ? "black" : "white";
+  return 1 - await invoke("position_value", { rating: Number(eloOf(botColor)) });
+}
+
+async function endByAgreement(status, winner) {
+  clearOffer();
+  gameStarted = false;
+  state = { ...state, status, winner, agreed: true };
+  await invoke("stop_engine").catch(() => {});
+  renderPlayBoard();
+  renderMoveList();
+  updateControls();
+  setStatus(statusBanner());
+}
+
+async function offerDraw() {
+  if (!canPlayerMove()) return;
+  const ply = posHistory.length;
+  els.drawBtn.disabled = true;
+  try {
+    const score = await botScore();
+    if (posHistory.length !== ply || !gameStarted) return;
+    // early on only a clearly worse Maia says yes
+    const accepts = score <= 0.3 || (ply > DRAW_MIN_PLIES && score <= 0.52);
+    if (accepts) await endByAgreement("draw", null);
+    else setStatus("Maia-3 declines the draw. Your move.");
+  } catch (err) {
+    setStatus(`Engine error: ${err}`);
+  } finally {
+    els.drawBtn.disabled = !canPlayerMove();
+  }
+}
+
+async function considerOffer() {
+  if (selfPlay || !gameStarted || isGameOver() || posHistory.length <= DRAW_MIN_PLIES) return;
+  const ply = posHistory.length;
+  const score = await botScore().catch(() => null);
+  if (score === null || posHistory.length !== ply || !gameStarted || isGameOver()) return;
+  lostTurns = score < 0.05 ? lostTurns + 1 : 0;
+  levelTurns = Math.abs(score - 0.5) < 0.04 ? levelTurns + 1 : 0;
+  let kind = null;
+  if (ply > DRAW_MIN_PLIES && lostTurns === 3) kind = "resign";
+  else if (ply > 2 * DRAW_MIN_PLIES && levelTurns >= 4 && ply - lastDrawOfferPly > DRAW_MIN_PLIES) kind = "draw";
+  if (!kind) return;
+  if (kind === "draw") lastDrawOfferPly = ply;
+  offer = { kind, ply };
+  els.offerText.textContent = kind === "resign" ? "Maia-3 wants to resign." : "Maia-3 offers a draw.";
+  els.offerNo.textContent = kind === "resign" ? "Play on" : "Decline";
+  els.offerBar.hidden = false;
+}
+
+function acceptOffer() {
+  if (!offer) return;
+  if (offer.kind === "resign") endByAgreement("resigned", playerColor);
+  else endByAgreement("draw", null);
+}
+
+els.drawBtn.addEventListener("click", offerDraw);
+els.offerYes.addEventListener("click", acceptOffer);
+els.offerNo.addEventListener("click", clearOffer);
+
 function isGameOver() {
   return ["checkmate", "stalemate", "draw", "resigned", "timeout"].includes(state.status);
 }
@@ -510,8 +597,8 @@ function statusBanner() {
     case "checkmate":
       return `Checkmate — ${state.winner === playerColor ? "you win!" : "Maia-3 wins."}`;
     case "stalemate": return "Draw by stalemate.";
-    case "draw": return "Draw.";
-    case "resigned": return "You resigned.";
+    case "draw": return state.agreed ? "Draw agreed." : "Draw.";
+    case "resigned": return state.winner === playerColor ? "Maia-3 resigned — you win!" : "You resigned.";
     case "timeout": return `Time out — ${state.winner === playerColor ? "you win!" : "Maia-3 wins."}`;
     default:
       if (state.turn !== playerColor) return "Maia-3 is thinking…";
@@ -539,6 +626,7 @@ async function triggerEngineMove() {
     if (followLive) viewPly = posHistory.length - 1;
     renderPlayBoard();
     renderMoveList();
+    considerOffer();
   } catch (err) {
     if (!String(err).includes("game changed")) setStatus(`Engine error: ${err}`);
   } finally {
@@ -617,6 +705,8 @@ let gameOverHandled = false;
 
 function updateControls() {
   syncWakeLock();
+  if (offer && (!gameStarted || isGameOver() || posHistory.length !== offer.ply)) clearOffer();
+  els.drawBtn.disabled = !canPlayerMove();
   if (isGameOver()) {
     if (!gameOverHandled) {
       saveRecentGame();
