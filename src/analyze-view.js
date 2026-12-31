@@ -34,6 +34,41 @@ function azBadgeAt(ply) {
   return sq ? { square: sq, grade: displayGrade(ply - 1) } : null;
 }
 
+const variationGrades = new Map();
+let gradingVariation = false;
+
+function variationBadge() {
+  const { fens, ucis, idx } = variation;
+  if (!idx || !eng.enable.checked) return null;
+  const uci = ucis[idx - 1];
+  const key = `${fens[idx - 1]}|${uci}`;
+  const grade = variationGrades.get(key);
+  const san = (variation.sans || variation.m?.bestLineSan || [])[idx - 1];
+  if (grade === undefined && san) gradeVariationMove(key, san, fens[idx - 1]);
+  return grade ? { square: uci.slice(2, 4), grade } : null;
+}
+
+// one at a time, and capped lower than a full review so the live lines aren't starved
+async function gradeVariationMove(key, san, startFen) {
+  if (gradingVariation || analyzingGame) return;
+  gradingVariation = true;
+  try {
+    const [move] = await invoke("analyze_moves", {
+      sans: [san],
+      startFen,
+      depth: Math.min(parseInt(az.depthSelect.value, 10), 16),
+      multipv: analyzeOpts.lines,
+      moveTimeSecs: 2,
+    });
+    variationGrades.set(key, move.grade);
+  } catch (err) {
+    console.warn("Could not grade the variation move:", err);
+    variationGrades.set(key, null);
+  }
+  gradingVariation = false;
+  redrawBoardForEngine();
+}
+
 function fenKey(fen) { return fen.split(" ").slice(0, 4).join(" "); }
 
 // Blue for the engine; purple belongs to the human-insight arrows.
@@ -63,7 +98,7 @@ function analyzeView() {
       arrows: (variation.free
         ? engineArrow(fen)
         : sq ? [{ from: sq[0], to: sq[1], brush: "blue" }] : []).concat(hiArrowsAt()),
-      badge: null,
+      badge: variationBadge(),
     };
   }
   const fen = azFenAt(azViewPly);
