@@ -39,7 +39,7 @@ let gradingVariation = false;
 
 function variationBadge() {
   const { fens, ucis, idx } = variation;
-  if (!idx || !eng.enable.checked) return null;
+  if (!idx || !(analysis || eng.enable.checked)) return null;
   const uci = ucis[idx - 1];
   const key = `${fens[idx - 1]}|${uci}`;
   const grade = variationGrades.get(key);
