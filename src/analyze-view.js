@@ -231,15 +231,101 @@ async function attemptAzMove(from, to) {
   playFreeMove(fen, result);
 }
 
+const MAX_SAVED_LINES = 12;
+let savedLines = [];
+
+const isPrefix = (a, b) => a.length <= b.length && a.every((u, i) => u === b[i]);
+
+// plies of the game played before this position, or -1
+function branchPly(fen) {
+  if (!loadedGame) return -1;
+  if (fen === loadedGame.startFen) return 0;
+  const i = loadedGame.fens.indexOf(fen);
+  return i < 0 ? -1 : i + 1;
+}
+
+function rememberLine({ fens, ucis, sans }) {
+  const at = branchPly(fens[0]);
+  if (at < 0) return;
+  if (savedLines.some((l) => l.at === at && isPrefix(ucis, l.ucis))) return;
+  savedLines = savedLines.filter((l) => !(l.at === at && isPrefix(l.ucis, ucis)));
+  savedLines.push({ at, fens: fens.slice(), ucis: ucis.slice(), sans: sans.slice() });
+  savedLines = savedLines.slice(-MAX_SAVED_LINES);
+}
+
+function renderVariationLines() {
+  const list = az.moveList;
+  list.querySelectorAll(".varLine").forEach((el) => el.remove());
+  if (!loadedGame) return;
+  const lines = savedLines.slice();
+  // engine and game previews are listed only while they're on the board
+  if (variation && !variation.free) {
+    const at = branchPly(variation.fens[0]);
+    const sans = variation.m?.bestLineSan || [];
+    if (at >= 0 && sans.length) lines.push({ at, fens: variation.fens, ucis: variation.ucis, sans, preview: true });
+  }
+  let active = null;
+  if (variation) {
+    active = lines.find((l) => l.fens[0] === variation.fens[0] && isPrefix(variation.ucis, l.ucis))
+      ?? null;
+  }
+  // reversed, so lines sharing a branch point stay in the order they were played
+  for (const line of lines.slice().reverse()) {
+    const li = document.createElement("li");
+    li.className = "varLine";
+    movePairs(line.sans, line.fens[0]).forEach((row, rowIndex) => {
+      [row.white, row.black].forEach((m, side) => {
+        if (!m) return;
+        if (side === 0 || rowIndex === 0) li.append(Object.assign(document.createElement("span"), {
+          className: "move-num", textContent: side === 0 ? `${row.num}.` : `${row.num}…`,
+        }));
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "varMove";
+        b.textContent = m.san;
+        if (line === active && variation.idx === m.ply) b.classList.add("current");
+        b.addEventListener("click", () => {
+          azViewPly = line.at;
+          if (line.preview) { variation.idx = m.ply; renderAnalyzeBoard(); }
+          else setFreeVariation({ fens: line.fens.slice(), ucis: line.ucis.slice(), sans: line.sans.slice(), idx: m.ply });
+        });
+        li.append(b);
+      });
+    });
+    if (!line.preview) {
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "varDelete";
+      x.textContent = "✕";
+      x.setAttribute("aria-label", "Delete this line");
+      x.addEventListener("click", () => {
+        savedLines = savedLines.filter((l) => l !== line);
+        if (line === active) exitVariation();
+        else renderAnalyzeBoard();
+      });
+      li.append(x);
+    }
+    const replaced = list.querySelector(`.move-san[data-ply="${line.at + 1}"]`)?.closest(".move-row");
+    if (replaced) replaced.after(li);
+    else list.append(li);
+  }
+}
+
 function setFreeVariation(v) {
   v.free = true;
   v.ply = -1;
   v.m = { fenBefore: v.fens[0], bestLineSan: v.sans };
   variation = v;
+  rememberLine(v);
   renderAnalyzeBoard();
 }
 
 function playFreeMove(fen, mv) {
+  // replaying the game move stays on the main line instead of branching
+  if (!variation && loadedGame?.ucis[azViewPly] === mv.uci) {
+    azGoToPly(azViewPly + 1);
+    return;
+  }
   let v;
   if (!variation) {
     v = { fens: [fen], ucis: [], sans: [], idx: 0 };
@@ -678,6 +764,7 @@ function loadAnalysisGame(game, useSaved = true) {
   azFlippedByUser = false;
   hiResetForGame();
   analysis = null;
+  savedLines = [];
   evalHoverPly = null; // pointerleave doesn't fire while the graph is hidden
   variation = null;
   gradeFilter = null;
@@ -891,10 +978,11 @@ az.sideSelect.addEventListener("change", () => {
 });
 
 function highlightCurrentMove() {
+  renderVariationLines();
   az.moveList.querySelectorAll(".move-san[data-ply]").forEach((cell) => {
     cell.classList.toggle("current", !variation && cell.dataset.ply === String(azViewPly));
   });
-  const cur = az.moveList.querySelector(".move-san.current");
+  const cur = az.moveList.querySelector(".move-san.current, .varMove.current");
   if (!cur) return;
   const lr = az.moveList.getBoundingClientRect();
   const cr = cur.getBoundingClientRect();

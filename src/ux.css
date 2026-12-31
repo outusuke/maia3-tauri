@@ -558,3 +558,12 @@ input[type="checkbox"] { accent-color: var(--accent); }
 @media (max-width: 759px) {
   .offerBar { position: fixed; left: 8px; right: 8px; bottom: 72px; z-index: 30; margin: 0; background: var(--panel-bg); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 }
+
+/* side lines sit under the move they replace */
+.varLine { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin: 2px 0 4px 28px; padding: 2px 8px; border-left: 2px solid var(--accent); font-size: 13.5px; color: var(--muted); }
+.varLine button { border: 0; background: none; color: var(--text); font: inherit; border-radius: 6px; padding: 4px 6px; cursor: pointer; }
+.varLine button:hover { background: var(--panel-bg-2); }
+.varLine .varMove.current { background: var(--accent); color: var(--on-accent); }
+.varLine .varDelete { margin-left: auto; color: var(--muted); }
+.varLine button:focus-visible { outline: 2px solid var(--accent); }
+@media (max-width: 759px) { .movesPanel:not(.open) .varLine { flex-wrap: nowrap; margin: 0 0 0 4px; } }
