@@ -713,9 +713,8 @@ function renderMoveCard() {
 
     const otherBest = Boolean(m.bestMoveSan) && m.bestMoveSan !== m.san && !answerHidden(m);
     // the move is only spelled out when there is no line to play
-    const notes = [tacticNote(m, answerHidden(m))];
-    if (otherBest && !hasClickableLine(m)) notes.unshift(`Best was ${m.bestMoveSan}`);
-    az.variationNote.textContent = notes.filter(Boolean).join(" · ");
+    if (otherBest && !hasClickableLine(m)) az.variationNote.textContent = `Best was ${m.bestMoveSan}`;
+    az.variationNote.append(...tacticTags(m, answerHidden(m)));
     az.bestLineBtn.textContent = "Show answer";
     az.bestLineBtn.hidden = !m.bestMoveSan || m.bestMoveSan === m.san || !hasClickableLine(m);
     az.bestLineBtn.classList.toggle("active", Boolean(variation && !variation.played));
@@ -732,16 +731,22 @@ function renderMoveCard() {
   }
 }
 
-function tacticNote(m, hideMissed) {
-  const notes = [];
+function tacticTags(m, hideMissed) {
+  const tags = [];
+  const add = (text) => {
+    const tag = document.createElement("span");
+    tag.className = "tacticTag";
+    tag.textContent = text[0].toUpperCase() + text.slice(1);
+    tags.push(tag);
+  };
   // analyses saved before tactics existed have neither field
   const best = (m.bestTactic || []).join(" + ");
   const reply = (m.replyTactic || []).join(" + ");
-  if (best && m.san === m.bestMoveSan) notes.push(`Tactic: ${best}`);
+  if (best && m.san === m.bestMoveSan) add(best);
   // naming the motif would give away a hidden answer
-  else if (best && !hideMissed && (!isPositiveGrade(m.grade) || m.missedChance)) notes.push(`Missed: ${best}`);
-  if (reply) notes.push(`Allows: ${reply}`);
-  return notes.join(" · ");
+  else if (best && !hideMissed && (!isPositiveGrade(m.grade) || m.missedChance)) add(`Missed ${best}`);
+  if (reply) add(`Allows ${reply}`);
+  return tags;
 }
 
 function setPane(name) {
@@ -1095,6 +1100,13 @@ function renderAnalyzeMoveList() {
           cell.appendChild(chip);
         }
         cell.append(m.san);
+        const tags = graded && (side === "both" || side === sideToMove(graded.fenBefore)) ? tacticTags(graded, answerHidden(graded)) : [];
+        if (tags.length) {
+          const name = document.createElement("small");
+          name.className = "moveTactic";
+          name.textContent = tags.map((t) => t.textContent).join(", ");
+          cell.append(name);
+        }
         cell.dataset.ply = String(m.ply);
         cell.addEventListener("click", () => azGoToPly(m.ply));
       }
@@ -1313,10 +1325,11 @@ function renderFlaggedList() {
       better.appendChild(b);
     }
     div.appendChild(better);
-    const tactic = tacticNote(m);
-    if (tactic) {
+    const tags = tacticTags(m);
+    if (tags.length) {
       const tacticLine = document.createElement("div");
-      tacticLine.textContent = `— ${tactic}`;
+      tacticLine.className = "tactics";
+      tacticLine.append(...tags);
       div.appendChild(tacticLine);
     }
 

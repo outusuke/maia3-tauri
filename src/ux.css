@@ -451,7 +451,12 @@ input[type="checkbox"] { accent-color: var(--accent); }
 #analyzeTab.analyzed.analyzed.analyzed #flaggedPanel { order: 1; }
 #analyzeTab.analyzed.analyzed.analyzed #evalGraphBox { order: 2; }
 #analyzeTab.analyzed.analyzed.analyzed #accuracyPanel { order: 3; }
-.flaggedItem > div:not(.head):not(.better) { display: none; }
+.flaggedItem > div:not(.head):not(.better):not(.tactics) { display: none; }
+.tacticTag { display: inline-block; margin-right: 14px; font-size: 13px; font-weight: 600; }
+#variationNote .tacticTag { color: var(--text); }
+#variationBar #variationNote { margin-top: 0; }
+#analyzeTab .move-san:has(.moveTactic) { flex-wrap: wrap; }
+.moveTactic { display: block; flex-basis: 100%; font-size: 11px; font-weight: 400; line-height: 1.3; opacity: .7; }
 /* the best move stays hidden until practice is done */
 #analyzeTab:not(.practiceDone) .flaggedItem .better { display: none; }
 .flaggedItem .head > span { white-space: nowrap; }
@@ -576,7 +581,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 
 @media (max-width: 759px) {
   :root[data-theme] #analyzeTab.analyzed #moveListPanel { order: -4; }
-  :root[data-theme] #analyzeTab.analyzed #variationBar { order: -3 !important; }
+  :root[data-theme] #analyzeTab.analyzed #variationBar { order: -5 !important; }
   #analyzeTab #moveListPanel .moveList { display: block; flex: 1; max-height: clamp(90px, calc(100dvh - 710px), 150px) !important; overflow: hidden auto; }
   #analyzeTab #moveListPanel .move-row { display: grid; grid-template-columns: 38px 1fr 1fr; padding: 1px 4px; }
   #analyzeTab #moveListPanel .movesToggle { display: none; }
