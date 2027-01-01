@@ -11,6 +11,7 @@ mod pgn;
 mod process_stockfish;
 mod sacrifice;
 mod sloppiness;
+mod tactics;
 mod timing;
 
 use analysis::{AnalysisConfig, MoveAnalysis};

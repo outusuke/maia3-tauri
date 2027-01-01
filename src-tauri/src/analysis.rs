@@ -3,6 +3,7 @@ use crate::engine::{Engine, PvLine};
 use crate::game::move_to_san;
 use crate::pgn::ParsedGame;
 use crate::sacrifice::is_sacrifice;
+use crate::tactics;
 use chess::{Board, ChessMove, Color, MoveGen, Piece, Square};
 use serde::Serialize;
 use std::collections::HashMap;
@@ -53,6 +54,9 @@ pub struct MoveAnalysis {
     pub played_line_fens: Vec<String>,
     /// UCI moves within the "good" eval window of the best move; any of them solves the puzzle.
     pub acceptable_moves: Vec<String>,
+    pub best_tactic: Vec<&'static str>,
+    /// Motifs the opponent's reply uses; only set for mistakes and blunders.
+    pub reply_tactic: Vec<&'static str>,
 }
 
 #[derive(Debug, Clone)]
@@ -369,6 +373,15 @@ pub fn analyze_game(
         let missed_chance = loss >= config.inaccuracy_wc
             && out.last().is_some_and(|prev| matches!(prev.grade, MoveGrade::Mistake | MoveGrade::Blunder));
 
+        let last_capture = capture_squares.last().copied().flatten();
+        let mating = |eff: i32| eff > MATE_CP_MAGNITUDE / 2;
+        let best_tactic = tactics::find(&board, &best.pv, mating(best_effective), last_capture);
+        let reply_tactic = if matches!(grade, MoveGrade::Mistake | MoveGrade::Blunder) {
+            tactics::find(&board_after, &played_pv, mating(-played_effective), is_capture.then(|| mv.get_dest()))
+        } else {
+            Vec::new()
+        };
+
         out.push(MoveAnalysis {
             ply,
             san: san.clone(),
@@ -391,6 +404,8 @@ pub fn analyze_game(
             played_line_uci,
             played_line_fens,
             acceptable_moves,
+            best_tactic,
+            reply_tactic,
         });
 
         capture_squares.push(is_capture.then(|| mv.get_dest()));

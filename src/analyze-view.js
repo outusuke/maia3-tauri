@@ -713,7 +713,9 @@ function renderMoveCard() {
 
     const otherBest = Boolean(m.bestMoveSan) && m.bestMoveSan !== m.san && !answerHidden(m);
     // the move is only spelled out when there is no line to play
-    if (otherBest && !hasClickableLine(m)) az.variationNote.textContent = `Best was ${m.bestMoveSan}`;
+    const notes = [tacticNote(m, answerHidden(m))];
+    if (otherBest && !hasClickableLine(m)) notes.unshift(`Best was ${m.bestMoveSan}`);
+    az.variationNote.textContent = notes.filter(Boolean).join(" · ");
     az.bestLineBtn.textContent = "Show answer";
     az.bestLineBtn.hidden = !m.bestMoveSan || m.bestMoveSan === m.san || !hasClickableLine(m);
     az.bestLineBtn.classList.toggle("active", Boolean(variation && !variation.played));
@@ -728,6 +730,18 @@ function renderMoveCard() {
     renderLineChips(az.variationLine, variation.m, (n) => { variation.idx = n; renderAnalyzeBoard(); });
     setActiveChip(az.variationLine, variation.idx);
   }
+}
+
+function tacticNote(m, hideMissed) {
+  const notes = [];
+  // analyses saved before tactics existed have neither field
+  const best = (m.bestTactic || []).join(" + ");
+  const reply = (m.replyTactic || []).join(" + ");
+  if (best && m.san === m.bestMoveSan) notes.push(`Tactic: ${best}`);
+  // naming the motif would give away a hidden answer
+  else if (best && !hideMissed && (!isPositiveGrade(m.grade) || m.missedChance)) notes.push(`Missed: ${best}`);
+  if (reply) notes.push(`Allows: ${reply}`);
+  return notes.join(" · ");
 }
 
 function setPane(name) {
@@ -1299,6 +1313,12 @@ function renderFlaggedList() {
       better.appendChild(b);
     }
     div.appendChild(better);
+    const tactic = tacticNote(m);
+    if (tactic) {
+      const tacticLine = document.createElement("div");
+      tacticLine.textContent = `— ${tactic}`;
+      div.appendChild(tacticLine);
+    }
 
     div.addEventListener("click", () => azGoToPly(i + 1));
     if (rank >= KEY_MOMENT_LIMIT) {

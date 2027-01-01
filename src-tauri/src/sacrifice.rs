@@ -15,7 +15,7 @@ fn piece_value(piece: Piece) -> i32 {
     }
 }
 
-fn material_for_side_to_move(board: &Board) -> i32 {
+pub(crate) fn material_for_side_to_move(board: &Board) -> i32 {
     if board.status() == BoardStatus::Checkmate {
         return -MATE_SCORE;
     }
@@ -39,7 +39,7 @@ fn captured_piece(board: &Board, mv: ChessMove) -> Option<Piece> {
     })
 }
 
-fn qsearch(board: &Board, mut alpha: i32, beta: i32) -> i32 {
+pub(crate) fn qsearch(board: &Board, mut alpha: i32, beta: i32) -> i32 {
     let stand_pat = material_for_side_to_move(board);
     if stand_pat >= beta {
         return beta;
