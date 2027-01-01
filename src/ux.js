@@ -603,10 +603,16 @@
     }
     const result = ((g.headers || []).find(([k]) => k === "Result") || [])[1] || "*";
     const fen = (g.startFen || STANDARD_FEN).split(" ");
-    let white = fen[1] !== "b", num = parseInt(fen[5], 10) || 1, needNum = true;
+    const first = (parseInt(fen[5], 10) || 1) * 2 + (fen[1] === "b" ? 1 : 0);
+    const moveText = (san, ply, needNum) => {
+      const n = first + ply, num = Math.floor(n / 2);
+      return n % 2 === 0 ? `${num}. ${san}` : needNum ? `${num}... ${san}` : san;
+    };
+    const variationText = (line) => `(${line.sans.map((san, i) => moveText(san, line.at + i, i === 0)).join(" ")})`;
+    let needNum = true;
     const out = g.sans.map((san, i) => {
       const m = analysis && analysis[i];
-      let text = white ? `${num}. ${san}` : needNum ? `${num}... ${san}` : san;
+      let text = moveText(san, i, needNum);
       const nag = m && GRADE_NAG[displayGrade(i)];
       if (nag) text += ` ${nag}`;
       const note = [];
@@ -615,11 +621,20 @@
       if (g.clocks) note.push(`[%clk ${clkText(g.clocks[i])}]`);
       if (nag && m.bestMoveSan && m.bestMoveSan !== san) note.push(`Best was ${m.bestMoveSan}.`);
       if (note.length) text += ` { ${note.join(" ")} }`;
-      needNum = note.length > 0;
-      if (!white) num += 1;
-      white = !white;
+      const lines = savedLines.filter((l) => l.at === i).map(variationText);
+      if (lines.length) text += ` ${lines.join(" ")}`;
+      needNum = note.length > 0 || lines.length > 0;
       return text;
     });
+    // PGN can't branch after the last move, so the first line there continues the game
+    const [next, ...others] = savedLines.filter((l) => l.at === g.sans.length);
+    if (next) {
+      next.sans.forEach((san, i) => {
+        out.push(moveText(san, next.at + i, needNum));
+        needNum = i === 0 && others.length > 0;
+        if (needNum) out.push(...others.map(variationText));
+      });
+    }
     return `${tags.join("\n")}${tags.length ? "\n\n" : ""}${out.join(" ")} ${result}`;
   }
   $("gameBarCopy").addEventListener("click", async (e) => {
