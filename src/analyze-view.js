@@ -283,6 +283,8 @@ function renderVariationLines() {
         b.type = "button";
         b.className = "varMove";
         b.textContent = m.san;
+        b.copyTarget = () => ({ sans: loadedGame.sans.slice(0, line.at).concat(line.sans.slice(0, m.ply)), fen: line.fens[m.ply] });
+        if (!line.preview) { b.line = line; b.ply = m.ply; }
         if (line === active && variation.idx === m.ply) b.classList.add("current");
         b.addEventListener("click", () => {
           azViewPly = line.at;
@@ -310,6 +312,124 @@ function renderVariationLines() {
     else list.append(li);
   }
 }
+
+function pgnUpTo(sans) {
+  const start = loadedGame.startFen;
+  const tags = start && start !== STANDARD_FEN ? `[SetUp "1"]\n[FEN "${start}"]\n\n` : "";
+  const moves = movePairs(sans, start).map((r) => (r.white ? `${r.num}. ${r.white.san}` : `${r.num}...`)
+    + (r.black ? ` ${r.black.san}` : ""));
+  return `${tags}${moves.join(" ")} *`;
+}
+
+const MENU_ICONS = {
+  check: "M5 12l5 5L20 7",
+  copy: "M9 5H6v16h12V5h-3M9 3h6v4H9z",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+};
+
+// the abandoned game moves become a variation, so nothing is lost
+function makeMainLine(line) {
+  const game = loadedGame, at = line.at;
+  const cut = (k) => ({ sans: game.sans.slice(at, k), ucis: game.ucis.slice(at, k), fens: game.fens.slice(at, k) });
+  const old = cut();
+  const branch = at ? game.fens[at - 1] : game.startFen;
+  const kept = savedLines.filter((l) => l !== line && l.at <= at);
+  if (old.sans.length) kept.push({ at, sans: old.sans, ucis: old.ucis, fens: [branch, ...old.fens] });
+  for (const l of savedLines.filter((l) => l !== line && l.at > at)) {
+    const head = cut(l.at);
+    kept.push({ at, sans: head.sans.concat(l.sans), ucis: head.ucis.concat(l.ucis), fens: [branch, ...head.fens, ...l.fens.slice(1)] });
+  }
+  const sans = game.sans.slice(0, at).concat(line.sans);
+  loadAnalysisGame({
+    ...game,
+    sans,
+    ucis: game.ucis.slice(0, at).concat(line.ucis),
+    fens: game.fens.slice(0, at).concat(line.fens.slice(1)),
+    headers: game.headers?.filter(([k]) => k !== "Result"),
+    clocks: null,
+  });
+  savedLines = kept.slice(-MAX_SAVED_LINES);
+  az.pgnInput.value = pgnUpTo(sans);
+  az.practiceBtn.style.display = "none";
+  azGoToPly(at + 1);
+  renderAnalyzeBoard();
+  az.moveList.querySelector(".varLine:last-of-type")?.scrollIntoView({ block: "nearest" });
+}
+
+function deleteFrom(line, ply) {
+  const gone = line.ucis.slice(0, ply);
+  const onBoard = variation && branchPly(variation.fens[0]) === line.at && isPrefix(gone, variation.ucis);
+  const trimmed = savedLines.map((l) => (l.at === line.at && isPrefix(gone, l.ucis)
+    ? { at: l.at, sans: l.sans.slice(0, ply - 1), ucis: l.ucis.slice(0, ply - 1), fens: l.fens.slice(0, ply) }
+    : l));
+  savedLines = [];
+  trimmed.filter((l) => l.sans.length).forEach((l) => {
+    if (savedLines.some((k) => k.at === l.at && isPrefix(l.ucis, k.ucis))) return;
+    savedLines = savedLines.filter((k) => !(k.at === l.at && isPrefix(k.ucis, l.ucis)));
+    savedLines.push(l);
+  });
+  if (onBoard) exitVariation();
+  else renderAnalyzeBoard();
+}
+
+let moveMenu = null;
+function closeMoveMenu() {
+  moveMenu?.remove();
+  moveMenu = null;
+}
+
+function menuItem(icon, label, onClick) {
+  const b = Object.assign(document.createElement("button"), { type: "button" });
+  b.setAttribute("role", "menuitem");
+  b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MENU_ICONS[icon]}"/></svg><span>${label}</span>`;
+  b.addEventListener("click", () => onClick(b));
+  return b;
+}
+
+function copyItem(label, text) {
+  return menuItem("copy", label, async (b) => {
+    try {
+      await clip.write(text);
+      b.lastChild.textContent = "Copied!";
+      setTimeout(closeMoveMenu, 700);
+    } catch {
+      closeMoveMenu();
+      window.prompt(label, text);
+    }
+  });
+}
+
+function openMoveMenu(x, y, { sans, fen, line, ply }) {
+  closeMoveMenu();
+  moveMenu = Object.assign(document.createElement("div"), { className: "moveMenu" });
+  moveMenu.setAttribute("role", "menu");
+  const last = movePairs(sans, loadedGame.startFen).at(-1);
+  const title = last.black ? `${last.num}… ${last.black.san}` : `${last.num}. ${last.white.san}`;
+  moveMenu.append(Object.assign(document.createElement("div"), { className: "moveMenuTitle", textContent: title }));
+  const run = (fn) => () => { closeMoveMenu(); fn(); };
+  if (line && !analyzingGame) moveMenu.append(menuItem("check", "Make main line", run(() => makeMainLine(line))));
+  moveMenu.append(copyItem(line ? "Copy variation PGN" : "Copy PGN to here", pgnUpTo(sans)), copyItem("Copy FEN", fen));
+  if (line) moveMenu.append(menuItem("trash", "Delete from here", run(() => deleteFrom(line, ply))));
+  document.body.append(moveMenu);
+  const { offsetWidth: w, offsetHeight: h } = moveMenu;
+  moveMenu.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
+  moveMenu.style.top = `${Math.max(8, y + h > innerHeight - 8 ? y - h : y)}px`;
+  moveMenu.querySelector("button").focus();
+}
+
+// long-press on Android fires contextmenu too
+az.moveList.addEventListener("contextmenu", (e) => {
+  const el = e.target.closest(".varMove, .move-san[data-ply]");
+  if (!el || !loadedGame) return;
+  e.preventDefault();
+  const ply = Number(el.dataset.ply);
+  openMoveMenu(e.clientX, e.clientY, el.copyTarget
+    ? { ...el.copyTarget(), line: el.line, ply: el.ply }
+    : { sans: loadedGame.sans.slice(0, ply), fen: loadedGame.fens[ply - 1] });
+});
+document.addEventListener("pointerdown", (e) => { if (moveMenu && !moveMenu.contains(e.target)) closeMoveMenu(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMoveMenu(); });
+window.addEventListener("resize", closeMoveMenu);
 
 function setFreeVariation(v) {
   v.free = true;

@@ -583,3 +583,8 @@ input[type="checkbox"] { accent-color: var(--accent); }
   :root[data-theme] #analyzeTab #variationBar { padding-block: 6px; }
   :root[data-theme] #analyzeTab #variationBar .variationHead { font-size: 13px; }
 }
+
+.moveMenu { position: fixed; z-index: 1000; display: flex; flex-direction: column; min-width: 180px; padding: 4px; border-radius: 12px; background: #262522; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.moveMenu button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: none; box-shadow: none; color: #f2efe8; text-align: left; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+.moveMenuTitle { padding: 8px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); color: #f2efe8; text-align: center; font-size: 14px; font-weight: 700; }
+.moveMenu button:hover, .moveMenu button:focus-visible { background: rgba(255, 255, 255, 0.1); }
